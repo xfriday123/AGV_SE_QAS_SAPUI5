@@ -25,6 +25,10 @@
 				</FlexBox>
 				<FlexBox alignContent="Center" alignItems="Center" justifyContent="End">
 					<m:Text  id="lbl_nombre_usuario" text="{myParam>/usuario}" class="sapUiTinyMarginEnd white"/>
+					<ComboBox id="idUserRendidor" editable="true" items="{ path: 'myParam>/listTablaUseruniP'}" selectedKey="{myParam>/usuarioSelect}"
+					    selectionChange="onSelectUseruniP" placeholder="- Seleccione Usuario-" required="true" width="200px">
+						<core:Item key="{myParam>ID_USR_SUP}" text="{myParam>ID_USR_SUP}"/>
+					</ComboBox>					
 					<core:Icon src="sap-icon://customer" class="sapUiTinyMarginEnd" color="white"></core:Icon>
 					<m:Button icon="sap-icon://log" tooltip="Cerrar sesión" press="f_logout" type="Emphasized" class="sapUiTinyMarginEnd"/>
 					<layoutData>
@@ -45,30 +49,30 @@
 						<layout:HorizontalLayout></layout:HorizontalLayout>
 						<layout:HorizontalLayout></layout:HorizontalLayout>
 						<m:HBox justifyContent="Center" wrap="Wrap">
-							<m:GenericTile id="tile_bandeja_solicitud" visible="true" class="sapUiTinyMarginBegin sapUiTinyMarginTop  " header="Bandeja de solicitudes" press="pressBandejaSolicitud">
+							<m:GenericTile id="tile_bandeja_solicitud" visible="false" class="sapUiTinyMarginBegin sapUiTinyMarginTop  " header="Bandeja de solicitudes" press="pressBandejaSolicitud">
 								<m:TileContent>
 									<m:ImageContent src="sap-icon://sap-box"/>
 								</m:TileContent>
 							</m:GenericTile>
 						
-							<m:GenericTile id="tile_aprobacion_anticipos" visible="true" class="sapUiTinyMarginBegin sapUiTinyMarginTop  " header="Aprobación de anticipos" press="pressLiberadorAnticipo">
+							<m:GenericTile id="tile_aprobacion_anticipos" visible="false" class="sapUiTinyMarginBegin sapUiTinyMarginTop  " header="Aprobación de anticipos" press="pressLiberadorAnticipo">
 								<m:TileContent>
 									<!-- <m:NumericContent id="idNumericContent01" value="0" icon="sap-icon://travel-expense-report" withMargin="false" /> -->
 									<m:ImageContent src="sap-icon://payment-approval"/>
 								</m:TileContent>
 							</m:GenericTile>
-							<m:GenericTile id="tile_aprobacion_liquidacion"  visible="true" class="sapUiTinyMarginBegin sapUiTinyMarginTop  " header="Aprobación de Liquidaciones" press="pressLiberadorLiquidacion">
+							<m:GenericTile id="tile_aprobacion_liquidacion"  visible="false" class="sapUiTinyMarginBegin sapUiTinyMarginTop  " header="Aprobación de Liquidaciones" press="pressLiberadorLiquidacion">
 								<m:TileContent>
 									<!-- <m:NumericContent id="idNumericContent02" value="0" icon="sap-icon://travel-expense-report" withMargin="false" /> -->
 									<m:ImageContent src="sap-icon://accounting-document-verification"/>
 								</m:TileContent>
 							</m:GenericTile>									
-							<m:GenericTile id="tile_administrador_datos" visible="true" class="sapUiTinyMarginBegin sapUiTinyMarginTop  " header="Administrador de datos" press="pressAdministrador">
+							<m:GenericTile id="tile_administrador_datos" visible="false" class="sapUiTinyMarginBegin sapUiTinyMarginTop  " header="Administrador de datos" press="pressAdministrador">
 								<m:TileContent>
 									<m:ImageContent src="sap-icon://action-settings"/>
 								</m:TileContent>
 							</m:GenericTile>
-							<m:GenericTile id="tile_historial_aprobaciones" visible="true" class="sapUiTinyMarginBegin sapUiTinyMarginTop  " header="Historial de aprobaciones" press="pressHistorial">
+							<m:GenericTile id="tile_historial_aprobaciones" visible="false" class="sapUiTinyMarginBegin sapUiTinyMarginTop  " header="Historial de aprobaciones" press="pressHistorial">
 								<m:TileContent>
 									<m:ImageContent src="sap-icon://history"/>
 								</m:TileContent>

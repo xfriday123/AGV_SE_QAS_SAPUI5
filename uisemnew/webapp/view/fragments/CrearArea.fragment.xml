@@ -5,11 +5,11 @@
         <content>
             <layout:SimpleForm editable="true" layout="ResponsiveGridLayout"> 
                 <Label text="ID AREA"/>
-                <Input value="{areaModel>/AREA}" required="true"/>
+                <Input id="idarea" value="{areaModel>/AREA}" required="true"/>
                 <Label text="Descripción"/>
                 <Input value="{areaModel>/DESC_AREA}" required="true"/>
-                <Label text="Ceco"/>
-                <Input value="{areaModel>/OBJ_CO}" required="true"/>
+<!--                 <Label text="Ceco"/>
+                <Input value="{areaModel>/OBJ_CO}" required="true"/> -->
             </layout:SimpleForm>
         </content>
         <beginButton>

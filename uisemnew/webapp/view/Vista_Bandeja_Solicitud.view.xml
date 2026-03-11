@@ -93,6 +93,7 @@ xmlns:html="http://www.w3.org/1999/xhtml">
 													<ObjectAttribute text="{path: 'myParam>EST_SOL', formatter: '.f_format_est_sol'}" title="Estado"/> 
 													<ObjectAttribute id="txt_obj_calculo_monto_anticipo" text="" title="Anticipo"/>
 													<ObjectAttribute id="txt_obj_calculo_monto_liquidado" text="" title="Liquidado"/>
+													<ObjectAttribute text="{myParam>ID_TARJETA}" title="Pago con tarjeta"/>
 												</attributes>
 											</ObjectHeader>
 											<IconTabBar id="icontab_detalle_solicitud" class="sapUiNoContentPadding">

@@ -68,7 +68,7 @@
 												<contentRight>  
 														<!-- <Button icon="sap-icon://search" type="Transparent" text="Ver Solicitud" press="f_ver_Anticipo()"/> -->
 														<Button icon="sap-icon://paid-leave" press=".f_liberar_anticipo" type="Transparent" text="Liberar"/>
-														<Button icon="sap-icon://unpaid-leave" press=".f_eliminar_anticipo" type="Transparent" text="Rechazar"/>
+														<Button icon="sap-icon://unpaid-leave" press=".onPressCrearMotivo" type="Transparent" text="Rechazar"/>
 														<!-- <Button type="Transparent" text="Reporte Excel"  id="idExcel32" press="onPressExcel" icon="sap-icon://excel-attachment"/> -->
 												</contentRight>
 											</Bar> 

@@ -8,17 +8,19 @@
                 layout="ResponsiveGridLayout"
                 singleContainerFullSize="false">
                 <Label text="ID Concepto"/>
-                <Input value="{conceptoPagoModel>/ID_CONCEPTO}" required="true"/>
+                <Input id="idconcepto" value="{conceptoPagoModel>/ID_CONCEPTO}" required="true"/>
                 <Label text="Descripción Concepto"/>
                 <Input value="{conceptoPagoModel>/DES_CONCEPTO}" required="true"/>
+                <Label text="Límite"/>
+                <Input value="{conceptoPagoModel>/LIMITE}" required="true"/>
+<!--                 <Label text="Gasto de Peaje"/>
+                <Switch state="{conceptoPagoModel>/CLASIF_1}"/> -->
                 <!--<Label text="Alimento"/>
                 <Switch state="{conceptoPagoModel>/ALIMENTO}"/>
                 <Label text="Gasto Vehicular"/>
                 <Switch state="{conceptoPagoModel>/GASTO_VEHIC}"/>
                 <Label text="Límite"/>
-                <Input value="{conceptoPagoModel>/LIMITE}" type="Number"/>
-                <Label text="Gasto de Flota"/>
-                <Switch state="{conceptoPagoModel>/GASTO_FLOTA}"/> -->
+ -->
             </layout:SimpleForm>
         </content>
         <beginButton>

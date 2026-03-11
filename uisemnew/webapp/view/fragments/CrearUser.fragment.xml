@@ -1,0 +1,33 @@
+<core:FragmentDefinition xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:layout="sap.ui.layout.form">
+    <Dialog id="dialogCrearUser" title="Crear User" draggable="true" resizable="false">
+        <content>
+            <layout:SimpleForm editable="true" layout="ResponsiveGridLayout"> 
+                <Label text="Sociedad"/>
+                <Input value="{userModel>/SOCIEDAD}" required="true" editable="false"/>  
+                <Label text="Usuario"/>
+                <!-- <Input id="iduser" value="{userModel>/ID_USR}" required="true"/>  -->
+                <ComboBox id="cmb_user1" items="{ path: 'myParam>/usuariosALT'}" placeholder="Ingrese usuario (30) ..." required="true" selectedKey="{userModel>/ID_USR}">
+                                <core:Item key="{myParam>ID_USR}" text="{myParam>ID_USR} - {myParam>USERNAME}" />
+                </ComboBox>                                                      
+                <Label text="Correlativo"/>                
+                <Input id="idcorr" value="{userModel>/CORR}" required="true"/>               
+                <Label text="Usuario alternativo"/>
+                <!-- <Input value="{userModel>/ID_USR_SUP}" required="true"/> -->
+                <ComboBox id="cmb_user2" items="{ path: 'myParam>/usuariosALT'}" placeholder="Ingrese usuario alternativo (30) ..." required="true" selectedKey="{userModel>/ID_USR_SUP}">
+                                <core:Item key="{myParam>ID_USR}" text="{myParam>ID_USR} - {myParam>USERNAME}" />
+                </ComboBox>                     
+            
+<!--                 <Label text="Ceco"/>
+                <Input value="{areaModel>/OBJ_CO}" required="true"/> -->
+            </layout:SimpleForm>
+        </content>
+        <beginButton>
+            <Button text="Guardar" type="Transparent" press="onFormUser"/>
+        </beginButton>
+        <endButton>
+            <Button text="Cancelar" press="onCancelar('dialogCrearUser')"/>
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

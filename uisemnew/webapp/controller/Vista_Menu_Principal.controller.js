@@ -32,8 +32,8 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
             $.ajax({
                 type: "GET",
                 async: false,
-                //url: "/cpblcase/getDM.php",
-                url: "/cpblcase/getUser.php",
+                //url: "/cpblcase/getDM",
+                url: "/cpblcase/getUser",
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'ContentType': 'application/json',
@@ -102,6 +102,120 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
             console.log("onAfterRendering llama route");    
             this.onRouteMatched();        
         },
+        obtenerUsuariosRENDUNI2: function(e) {
+
+            var t = "/odataent/odata2.svc/";
+
+            var s = this.getView().getModel("myParam");
+
+            var a = new sap.ui.model.odata.v2.ODataModel(t,true);
+
+            $.ajax({
+
+                type: "GET",
+
+                url: this.varTableURL + "/" + this.varTableT_USUARIORENDUNI + "?$format=json&$filter=USR_LOGIN eq '" + e + "'",
+
+                success: function(e) {
+
+                    console.log(e.value);
+
+                    var t = e.value;
+
+                    s.setProperty("/listTablaUseruniP", t);
+
+                    var a = this.getView().byId("idUserRendidor");
+
+                    a.getBinding("items").refresh(true);
+
+                    a.setSelectedKey(t[0].USR_SAP);
+
+                    s.setProperty("/usuarioSelect", t[0].USR_SAP)
+                    s.setProperty("/usuario", t[0].USR_SAP)
+
+                }
+
+                .bind(this),
+
+                error: function(e) {
+
+                    s.setProperty("/listTablaUseruniP", []);
+
+                    s.setProperty("/usuarioSelect", [])
+                    s.setProperty("/usuario", [])
+
+                }
+
+                .bind(this)
+
+            })
+
+        },   
+        onSelectUseruniP: function(e) {
+
+            var t = [];
+
+            var s = [];
+
+            var a = true;
+
+            var i = e.getSource().getSelectedItem().getKey();
+
+            var r = this.getView().byId("idUserRendidor").getValue();
+
+            var o = this.getView().getModel("myParam");
+
+            o.setProperty("/usuarioSelect", i);
+            o.setProperty("/usuario", i);
+          
+
+        },
+
+        obtenerUsuariosRENDUNI3: function(e) {
+
+            var t = "/odataent/odata2.svc/";
+
+            var s = this.getView().getModel("myParam");
+
+            var a = new sap.ui.model.odata.v2.ODataModel(t,true);
+
+            $.ajax({
+
+                type: "GET",
+
+                url: this.varTableURL + "/" + this.varTableT_USUARIORENDUNI + "?$format=json&$filter=USR_LOGIN eq '" + e + "'",
+
+                success: function(e) {
+
+                    console.log(e.value);
+
+                    var t = e.value;
+
+                    s.setProperty("/listTablaUseruniP", t);
+
+                    s.setProperty("/usuarioSelect", t[0]);
+                    s.setProperty("/usuario", t[0]);
+                    
+
+                }
+
+                .bind(this),
+
+                error: function(e) {
+
+                    s.setProperty("/listTablaUseruniP", []);
+
+                    s.setProperty("/usuarioSelect", [])
+                     s.setProperty("/usuario", []);
+
+                }
+
+                .bind(this)
+
+            })
+
+        },
+      
         f_open_ayuda: function () {
             var oDialog = this.byId("ayudaDialog");
 
@@ -140,14 +254,16 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
             var T_AREA;
             var T_CONCEPTO;
             var T_OBJ_CO;
+            var T_PLACA;
             var T_PAIS;
             var T_TIP_NOTA;
             var T_TIP_COMP;
             var T_CON_CTA;
-
+            var T_USR_SUP;
+            var T_USR;
             try {
                 v_empresa_seleccionada = this.getView().byId("cmb_lista_empresa_seleccionable").getSelectedKey();
-                v_url = v_url_ini + `/getDM.php?SOC=${v_empresa_seleccionada}`; 
+                v_url = v_url_ini + `/getDM?SOC=${v_empresa_seleccionada}`; 
                 if(ind_conecta_json_sap === "1") {
                     dataRes = await this.f_ajax('GET', v_url, '', oModel.getProperty("/token"));
                     if(dataRes != undefined) {
@@ -156,10 +272,13 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
                             T_AREA     = dataRes.T_AREA;
                             T_CONCEPTO = dataRes.T_CONCEPTO;
                             T_OBJ_CO   = dataRes.T_OBJ_CO;
+                            T_PLACA   = dataRes.T_PLACA;
                             T_PAIS     = dataRes.T_PAIS;
                             T_TIP_NOTA = dataRes.T_TIP_NOTA;
                             T_TIP_COMP = dataRes.T_TIP_COMP;
                             T_CON_CTA  = dataRes.T_CON_CTA; 
+                            T_USR_SUP  = dataRes.T_USR_SUP; 
+                            T_USR  = dataRes.T_USR;
                         }
                         else {
                             MessageToast.show("Error en el contenido de la respuesta del servidor, póngase en contacto con el proveedor"); 
@@ -181,10 +300,13 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
                     T_AREA     = dataRes.T_AREA;
                     T_CONCEPTO = dataRes.T_CONCEPTO;
                     T_OBJ_CO   = dataRes.T_OBJ_CO;
+                    T_PLACA   = dataRes.T_PLACA;
                     T_PAIS     = dataRes.T_PAIS;
                     T_TIP_NOTA = dataRes.T_TIP_NOTA;
                     T_TIP_COMP = dataRes.T_TIP_COMP;
                     T_CON_CTA  = dataRes.T_CON_CTA; 
+                    T_USR_SUP  = dataRes.T_USR_SUP; 
+                    T_USR  = dataRes.T_USR;
                 }    
 
                 if(dataRes != undefined && dataRes[0] != undefined && dataRes[0].type != undefined && dataRes[0].type == "E") {
@@ -205,15 +327,56 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
                     var obj_vacio_ = { "OBJ_CO": "", "DESC_OBJ_CO": "Seleccionar" };
                     T_OBJ_CO.push(obj_vacio_);
                 
+                    var obj_vacio_placa = { "PLACA": "", "DESC_PLACA": "Seleccionar" };
+                    T_PLACA.push(obj_vacio_placa);
+
                     //----------------------------------------
 
                     oModel.setProperty("/T_AREA", T_AREA); 
-                    oModel.setProperty("/T_CONCEPTO", T_CONCEPTO);          
+                    oModel.setProperty("/T_CONCEPTO", T_CONCEPTO); 
+                    oModel.setProperty("/T_CONCEPTO_AUX", T_CONCEPTO);                
                     oModel.setProperty("/T_OBJ_CO", T_OBJ_CO);          
+                    oModel.setProperty("/T_PLACA", T_PLACA); 
                     oModel.setProperty("/T_PAIS", T_PAIS);          
                     oModel.setProperty("/T_TIP_NOTA", T_TIP_NOTA);          
                     oModel.setProperty("/T_TIP_COMP", T_TIP_COMP);          
                     oModel.setProperty("/T_CON_CTA", T_CON_CTA);   
+                    oModel.setProperty("/listTablaUseruniP", T_USR_SUP);
+
+                    if (T_USR[0].ID_CAJA=="X") {                        
+                        var T_TIPO_SOLICITUD= [
+                        {"id": "ERE", "descripcion": "Entregas a rendir"}, 
+                        {"id": "REE", "descripcion": "Reembolso"}, 
+                        {"id": "CCH", "descripcion": "Caja chica"}, 
+                    ]                  
+                    }else{                        
+                        var T_TIPO_SOLICITUD= [
+                        {"id": "ERE", "descripcion": "Entregas a rendir"}, 
+                        {"id": "REE", "descripcion": "Reembolso"}]                                           
+                    }
+                    if (T_USR[0].ID_TARJETA=="X") {
+                        oModel.setProperty("/ind_tarjeta", true); 
+                    }else{
+                        oModel.setProperty("/ind_tarjeta", false);
+                    }
+                    oModel.setProperty("/T_TIPO_SOLICITUD_AUX", T_TIPO_SOLICITUD);
+
+                                
+
+                    var usuario = oModel.getProperty("/usuario").responseText;
+                    var lista = T_USR_SUP;
+                        // Construir nuevo registro; ajusta SOCIEDAD e ID_USR según necesites
+                        var nuevo = {
+                            SOCIEDAD: "TEST",
+                            ID_USR: usuario,
+                            CORR: "0",
+                            ID_USR_SUP: usuario
+                        };
+                        lista.push(nuevo);
+
+                    oModel.setProperty("/T_USR_SUP", lista);
+                    lista.reverse().length > 0?oModel.setProperty("/usuarioSelect", T_USR_SUP[0].ID_USR_SUP):oModel.setProperty("/usuarioSelect", "");       
+
                 }  
  
                 
@@ -241,7 +404,7 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
                  //console.log(oModel.getProperty("/token"));
 
                 /* obtiene lista de empresas */
-                v_url = v_url_ini + "/getDM.php"; 
+                v_url = v_url_ini + "/getDM"; 
                 if(ind_conecta_json_sap == "1") {
                     dataRes = await this.f_ajax('GET', v_url, '', oModel.getProperty("/token"));
                     if(dataRes != undefined)   {
@@ -271,10 +434,11 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
                     //filtra empresas que no debe aparecer como la 1000, no irá st cambio
                     //dataRes = dataRes.filter(empresa => empresa.SOCIEDAD != "1000");
 
-                    oModel.setProperty("/lista_empresas_ruc", dataRes);
+                    oModel.setProperty("/lista_empresas_ruc", dataRes.reverse());
                     this.getView().byId("cmb_lista_empresa_seleccionable").setSelectedKey(dataRes[0].SOCIEDAD);
                     //oModel.setProperty("/nombre_usuario", dataUser)
-                    this.f_change_lista_empresa()
+                    this.f_change_lista_empresa();
+                    this.getItemVisibles();
 
                 }
 
@@ -282,7 +446,11 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
 
 
                 //obtiene admindata
-                v_url = v_url_ini + "/getAdminData.php"; 
+                var oModel = this.getView().getModel("myParam");
+                var v_sociedad = this.getView().byId("cmb_lista_empresa_seleccionable").getSelectedKey();      
+                var v_usuario = oModel.getProperty("/usuario").responseText;            
+                //v_url = v_url_ini + `/getDM?USR=${v_usuario}&SOC=${v_sociedad}`;
+                v_url = v_url_ini + `/getDM?SOC=${v_sociedad}`;
                 //console.log('v_url'); console.log(v_url);
                 if(ind_conecta_json_sap === "1") {
                     BusyIndicator.show(0);
@@ -304,8 +472,13 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
                     return;
                 } 
                 else {                         
-                    dataRes = dataRes.T_VALIDACION; 
-                    oModel.setProperty("/listaGrupoActivacion", dataRes);
+                    //dataRes = dataRes.T_VALIDACION; 
+                    var dataResgrp = dataRes.T_VALIDACION; 
+                    oModel.setProperty("/listaGrupoActivacion", dataResgrp);
+                    var filteruser = dataRes.T_USR.filter(a=>a.ID_USR==oModel.getProperty("/usuario").responseText&a.SOCIEDAD==this.getView().byId("cmb_lista_empresa_seleccionable").getSelectedKey())                   
+                  
+                    
+                    oModel.setProperty("/listauser", filteruser);
                 } 
 
 
@@ -313,7 +486,7 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
 
                 /* obtiene datos autorizacion */
                 /*
-                v_url = v_url_ini + "/getDM.php"; 
+                v_url = v_url_ini + "/getDM"; 
                 if(ind_conecta_json_sap == "1") {
                     dataRes = await this.f_ajax('GET', v_url, '', oModel.getProperty("/token"));
                     if(dataRes != undefined)   {
@@ -367,8 +540,8 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
             var v_sociedad = oModel.getProperty("/empresa_seleccionada");
             
             try {
-                //urlAjax = v_url_ini + "/getDM.php?USER=adlira&SOC="+ v_sociedad;
-                urlAjax = `${v_url_ini}/getAdminData.php`
+                //urlAjax = v_url_ini + "/getDM?USER=adlira&SOC="+ v_sociedad;
+                urlAjax = `${v_url_ini}/getAdminData`
                 console.log('urlAjax'); console.log(urlAjax);
                 if(ind_conecta_json_sap === "1") {
                     BusyIndicator.show(0);
@@ -501,6 +674,52 @@ function (Controller, MessageToast, MessageBox, BusyIndicator) {
         pressHistorial: function () {
             this.getRouter().navTo("Vista_Historial_Aprobado");
         },
-        
+        getItemVisibles: async function () {
+            console.log("getItemVisibles");
+
+            // Llamar modelo
+            var oThis = this;
+            var oModel = oThis.getView().getModel("myParam");
+
+            var v_url = "";
+            var v_empresa_seleccionada = "";
+            var dataRes;
+            v_empresa_seleccionada = this.getView().byId("cmb_lista_empresa_seleccionable").getSelectedKey();
+            v_url = v_url_ini + `/getDM?SOC=${v_empresa_seleccionada}`; 
+            this.getView().byId("tile_bandeja_solicitud").setVisible(false);
+            this.getView().byId("tile_aprobacion_anticipos").setVisible(false);
+            this.getView().byId("tile_aprobacion_liquidacion").setVisible(false);
+            this.getView().byId("tile_administrador_datos").setVisible(false);
+            this.getView().byId("tile_historial_aprobaciones").setVisible(false);
+
+            dataRes = await this.f_ajax('GET', v_url, '', oModel.getProperty("/token"));
+            if(dataRes != undefined) {
+                const data = JSON.parse(dataRes);             
+                console.log(data);
+                let o_list_t_aut = data.T_AUT;
+
+                o_list_t_aut.forEach(reg => {
+                    if (reg.FUNCAPP === "APP_BandSol") {
+                        this.getView().byId("tile_bandeja_solicitud").setVisible(true);
+                    }
+                    if (reg.FUNCAPP === "APP_BandAnt") {
+                        this.getView().byId("tile_aprobacion_anticipos").setVisible(true);
+                    }
+                    if (reg.FUNCAPP === "APP_BandLiq") {
+                        this.getView().byId("tile_aprobacion_liquidacion").setVisible(true);
+                    }                              
+                    if (reg.FUNCAPP === "APP_Historial") {
+                        this.getView().byId("tile_historial_aprobaciones").setVisible(true);
+                    }                 
+                    if (reg.FUNCAPP === "APP_Admin") {
+                        this.getView().byId("tile_administrador_datos").setVisible(true);
+                    }
+                });
+            }else { 
+                MessageToast.show("Error en la respuesta del servidor, póngase en contacto con el proveedor"); 
+                return;
+            }          
+            
+        },         
     });
 });

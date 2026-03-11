@@ -1,3 +1,4 @@
+
 {
   "welcomeFile": "/index.html",
   "logout": {
@@ -8,7 +9,7 @@
   "routes": [
       {
           "source": "^/cpblcase/(.*)$",
-          "target": "/$1",
+          "target": "/$1", 
           "destination": "CapbagvseQAS"
       },
       {
@@ -42,6 +43,5 @@
           "authenticationType": "none",
           "cacheControl": "no-cache, no-store, must-revalidate"
       }
-
   ]
 }

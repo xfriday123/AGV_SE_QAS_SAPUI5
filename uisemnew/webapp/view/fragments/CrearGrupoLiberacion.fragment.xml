@@ -10,19 +10,31 @@
                 singleContainerFullSize="false">
 
                 <Label text="Sociedad"/>
-                <Input value="{grupoLiberacionModel>/SOCIEDAD}" placeholder="Ingrese Sociedad (30) ..." required="true"/>
+                <Input id="sociedad" value="{grupoLiberacionModel>/SOCIEDAD}" placeholder="Ingrese Sociedad (30) ..." required="true"/>
 
                 <Label text="Grupo Liberacion"/>
-                <Input value="{grupoLiberacionModel>/GPO_LIB}" placeholder="Ingrese grupo liberacion (30) ..." required="true"/> 
+                <Input id="Glib" value="{grupoLiberacionModel>/GPO_LIB}" placeholder="Ingrese grupo liberacion (30) ..." required="true"/> 
                 
                 <Label text="Tipo"/>
-                <Input value="{grupoLiberacionModel>/TIPO}" placeholder="Ingrese el tipo (30) ..." required="true"/> 
+                <!--  <Input value="{grupoLiberacionModel>/TIPO}" placeholder="Ingrese el tipo (30) ..." required="true"/>  -->
+                <ComboBox id="cmb_tipo" placeholder="- Seleccione tipo" required="true" selectedKey="{grupoLiberacionModel>/TIPO}">
+                                <core:Item key="L" text="Liquidación" />
+                                <core:Item key="O" text="Anticipo" />
+                </ComboBox>                 
                 
                 <Label text="Aprobador 1"/>
-                <Input value="{grupoLiberacionModel>/USR_AP_N1}" placeholder="Ingrese aprobador 1 (30) ..." required="true"/> 
-                
+<!--                 <Input value="{grupoLiberacionModel>/USR_AP_N1}" placeholder="Ingrese aprobador 1 (30) ..." required="true"/>  -->
+
+                <ComboBox id="cmb_aprobador1" items="{ path: 'myParam>/usuariosADM'}" placeholder="Ingrese aprobador 1 (30) ..." required="true" selectedKey="{grupoLiberacionModel>/USR_AP_N1}">
+                                <core:Item key="{myParam>ID_USR}" text="{myParam>ID_USR} - {myParam>USERNAME}" />
+                </ComboBox>                
+
                 <Label text="Aprobador 2"/>
-                <Input value="{grupoLiberacionModel>/USR_AP_N2}" placeholder="Ingrese aprobador 2 (30) ..." required="true"/> 
+<!--                 <Input value="{grupoLiberacionModel>/USR_AP_N2}" placeholder="Ingrese aprobador 2 (30) ..." required="true"/> --> 
+
+                <ComboBox id="cmb_aprobador2" items="{ path: 'myParam>/usuariosADM'}" placeholder="Ingrese aprobador 2 (30) ..." required="true" selectedKey="{grupoLiberacionModel>/USR_AP_N2}">
+                                <core:Item key="{myParam>ID_USR}" text="{myParam>ID_USR} - {myParam>USERNAME}" />
+                </ComboBox>                    
             </layout:SimpleForm>
         </content>
         <beginButton>

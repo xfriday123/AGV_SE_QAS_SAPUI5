@@ -16,14 +16,36 @@
                 <Input id="idUsuario" value="{usuarioModel>/SOCIEDAD}" placeholder="Ingrese sociedad (30) ..." required="true"/> 
 
                 <Label text="G. Liberacion"/>
-                <Input  value="{usuarioModel>/GPO_LIB}" placeholder="Ingrese g. liberacion (30) ..." required="true"/> 
+                <ComboBox id="cmb_lib" items="{ path: 'myParam>/listaGrupoLiberacionBU'}" placeholder="- Seleccione G.lib" required="true" selectedKey="{usuarioModel>/GPO_LIB}">
+                                <core:Item key="{myParam>GPO_LIB}" text="{myParam>GPO_LIB}" />
+                </ComboBox>                   
+               <!--  <Input  value="{usuarioModel>/GPO_LIB}" placeholder="Ingrese g. liberacion (30) ..." required="true"/>  -->
                 
                 <Label text="G. aut"/>
-                <Input  value="{usuarioModel>/GPO_AUT}" placeholder="Ingrese g. aut (30) ..." required="true"/> 
+                <ComboBox id="cmb_aut" items="{ path: 'myParam>/listaGrupoAutorizacion'}" placeholder="- Seleccione grupo autorización" required="true" selectedKey="{usuarioModel>/GPO_AUT}">
+                                <core:Item key="{myParam>GPO_AUT}" text="{myParam>GPO_AUT}" />
+                </ComboBox>         
+               <!--  <Input  value="{usuarioModel>/GPO_AUT}" placeholder="Ingrese g. aut (30) ..." required="true"/>  -->
 
                 <Label text="Nombre usuario"/>
                 <Input  value="{usuarioModel>/USERNAME}" placeholder="Ingrese nombre de usuario (30) ..." required="true"/> 
 
+                <Label text="CECO"></Label>
+                <ComboBox id="cmb_ceco" items="{ path: 'myParam>/listaObj_Co',length:1000}" placeholder="- Seleccione ceco" required="true" selectedKey="{usuarioModel>/OBJ_CO}">
+                                <core:Item key="{myParam>OBJ_CO}" text="{myParam>OBJ_CO} - {myParam>DESC_OBJ_CO}" />
+                </ComboBox>   
+                
+                <Label text="Area"/>
+                <ComboBox id="cmb_area" items="{ path: 'myParam>/listaAreas'}" placeholder="- Seleccione area" required="true" selectedKey="{usuarioModel>/AREA}">
+                                <core:Item key="{myParam>AREA}" text="{myParam>AREA} - {myParam>DESC_AREA}" />
+                </ComboBox>   
+                
+                <Label text="Caja"/>
+                <CheckBox id="idcaja" selected="{usuarioModel>/ID_CAJA}" valueState="Information"/>             
+                
+                <Label text="Tarjeta"/>
+                <CheckBox id="idtarjeta" selected="{usuarioModel>/ID_TARJETA}" valueState="Information" />                
+            
                 <!--<Label text="Nombre Usu."/>
                 <Input id="idNomUsu" value="{usuarioModel>/USR_NOMBRE}" placeholder="Ingrese Nombre de usuario (30) ..." required="true"/> 
 

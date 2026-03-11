@@ -30,8 +30,8 @@ sap.ui.define([
             $.ajax({
                 type: "GET",
                 async: false,
-                //url: "/cpblcase/getDM.php", 
-                url: "/cpblcase/getUser.php",
+                //url: "/cpblcase/getDM", 
+                url: "/cpblcase/getUser",
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'ContentType': 'application/json',
@@ -199,7 +199,8 @@ sap.ui.define([
         f_liberar_liquidacion: async function() {
             var dataRes = null;
             var oModel = this.getView().getModel("myParam"); 
-
+            var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+            var v_usuario = oModel.getProperty("/usuarioSelect");
             var item = this.getView().byId("idLiquidacionesTable").getSelectedItem();
              
             if (!item) { 
@@ -220,7 +221,7 @@ sap.ui.define([
             }
 
             try {
-                const url =  v_url_ini + "/getLibLiq.php";  
+                const url =  v_url_ini + `/getLibLiq?USR=${v_usuario}&SOC=${v_sociedad}`; 
                 var item = this.getView().byId("idLiquidacionesTable").getSelectedItem();
                 var objeto = item.getBindingContext("myParam").getObject();
                 var v_sociedad = oModel.getProperty("/empresa_seleccionada"); 
@@ -274,10 +275,68 @@ sap.ui.define([
             this.getView().byId("obj_tipo_solicitud_vista_liq").setText("");
             this.getView().byId("obj_estado_solicitud_vista_liq").setText("");
         },
-        f_eliminar_liquidacion: async function() {
+        onPressCrearMotivo: function () {
+            var oView = this.getView();
+            var item = this.getView().byId("idLiquidacionesTable").getSelectedItem();
+             
+            if (!item) { 
+                sap.m.MessageBox.information("Debe seleccionar 1 registro.");
+                return;
+            }                     
+            var oMotivoModel = new JSONModel({            
+                DESC_OBJ_MOT: ""
+            });
+            oView.setModel(oMotivoModel, "motivoModel");
+
+            if (!this.byId("dialogCrearMotivo")) {
+                Fragment.load({
+                    id: oView.getId(),
+                    name: "nsnew.uisemnew.view.fragments.CrearMotivo", 
+                    controller: this
+                }).then(function (oDialog) {
+
+                    oView.addDependent(oDialog);
+                    oDialog.setTitle(`Motivo`);  
+
+                    oDialog.open();
+                });
+            } else {
+                oMotivoModel.setData({               
+                    DESC_OBJ_MOT: ""
+                });
+                this.byId("dialogCrearMotivo").open();
+            }
+        },  
+        onFormMotivo: function() {
+            this.onGuardarMotivo();
+        },
+        onCancelar: function(idDialog) {
+            this.byId(`${idDialog}`).close(); 
+            this.byId(`${idDialog}`).destroy();  
+        },         
+        onGuardarMotivo: function() {
+            console.log("GUARDAR motivo");
+            var oView = this.getView();
+            var oMotivoModel = oView.getModel("motivoModel");
+            var sMotivo = oMotivoModel.getProperty("/DESC_OBJ_MOT");
+             var item = this.getView().byId("idLiquidacionesTable").getSelectedItem();
+             
+            if (!item) { 
+                sap.m.MessageBox.information("Debe seleccionar 1 registro.");
+                return;
+            }            
+            if (!sMotivo) {
+                MessageToast.show("Por favor ingrese el motivo de rechazo");
+                return;
+            }
+            this.guardarMotivo(sMotivo); 
+            this.byId("dialogCrearMotivo").close();
+        },          
+        guardarMotivo: async function(sMotivo) {
             var dataRes = null;
             var oModel = this.getView().getModel("myParam"); 
             var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+            var v_usuario = oModel.getProperty("/usuarioSelect");
 
             var item = this.getView().byId("idLiquidacionesTable").getSelectedItem();
              
@@ -298,7 +357,7 @@ sap.ui.define([
             }
 
             try {
-                const url = v_url_ini + "/postLiq.php";  
+                const url = v_url_ini + `/postLiq?USR=${v_usuario}&SOC=${v_sociedad}`;
                 var item = this.getView().byId("idLiquidacionesTable").getSelectedItem();
                 var objeto = item.getBindingContext("myParam").getObject();
                  
@@ -306,6 +365,13 @@ sap.ui.define([
                     let data = {
                         METHOD: "R", 
                         EST_LIQ: 'R',
+                        T_NOTA: [
+                            {
+                            "NOTA" : sMotivo,
+                            "TIPO_REF" : "L",
+                            "ID_REF" : objeto.ID_LIQ
+                            }
+                        ],                        
                         ID_LIQ: objeto.ID_LIQ,
                         SOCIEDAD: v_sociedad
                     }
@@ -346,9 +412,11 @@ sap.ui.define([
             var urlAjax;
             var oModel = this.getView().getModel("myParam"); 
             var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+            var v_usuario = oModel.getProperty("/usuarioSelect");
+
             
             try {
-                urlAjax = v_url_ini +  `/getLibLiq.php?SOC=${v_sociedad}`
+                urlAjax = v_url_ini +  `/getLibLiq?SOC=${v_sociedad}&USR=${v_usuario}`
                 console.log('urlAjax'); console.log(urlAjax);
                 if(ind_conecta_json_sap == "1") {
                     dataRes = await this.f_ajax('GET', urlAjax, "", oModel.getProperty("/token"));     
@@ -533,7 +601,9 @@ sap.ui.define([
             var urlAjax;
             var oModel = this.getView().getModel("myParam");
 
-            var v_usuario_login = oModel.getProperty("/usuario");       
+            var v_usuario_login = oModel.getProperty("/usuarioSelect");       
+            var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+
             //console.log('v_usuario_login 11 '); console.log(v_usuario_login);
 
             try {
@@ -547,7 +617,7 @@ sap.ui.define([
                     
                     dataRes_filtered[i].GEN_MONTO_LIQ = "0";
                     dataRes_filtered[i].GEN_MON_GTO = ""
-                    urlAjax = v_url_ini + "/getDetLiq.php?USER=" + v_usuario_login +"&LIQ=" + dataRes_filtered[i].ID_LIQ;
+                    urlAjax = v_url_ini + "/getDetLiq?USR=" + v_usuario_login +"&LIQ=" + dataRes_filtered[i].ID_LIQ + "&SOC=" + v_sociedad;
                     //console.log('urlAjax'); console.log(urlAjax);
                     if(ind_conecta_json_sap == "1") {
                         dataRes = await this.f_ajax('GET', urlAjax, "", oModel.getProperty("/token"));
@@ -610,11 +680,13 @@ sap.ui.define([
             var urlAjax;
             
             var oModel = this.getView().getModel("myParam"); 
-            var v_usuario_login = oModel.getProperty("/usuario");       
+            var v_usuario_login = oModel.getProperty("/usuarioSelect");    
+            var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+   
             //console.log('v_usuario_login 11 '); console.log(v_usuario_login);
             
             try {
-                urlAjax = v_url_ini + "/getDetLiq.php?USER=" + v_usuario_login +"&LIQ=" + p_id_liq;
+                urlAjax = v_url_ini + "/getDetLiq?USR=" + v_usuario_login +"&LIQ=" + p_id_liq+ "&SOC=" + v_sociedad;
                 console.log('urlAjax'); console.log(urlAjax);
                 if(ind_conecta_json_sap == "1") {
                     dataRes = await this.f_ajax('GET', urlAjax, "", oModel.getProperty("/token"));
@@ -700,10 +772,11 @@ sap.ui.define([
             var v_data_adj_cab;
 
             var v_sociedad = oModel.getProperty("/empresa_seleccionada"); 
+            var v_usuario = oModel.getProperty("/usuarioSelect");
 
             try {
             
-                v_url = v_url_ini + "/" + `getDetSol.php?USER=adlira&SOC=${v_sociedad}&SOL=${p_id_sol}`; 
+                v_url = v_url_ini + "/" + `getDetSol?USR=${v_usuario}&SOC=${v_sociedad}&SOL=${p_id_sol}`; 
  
                 if(ind_conecta_json_sap == "1") {
                     dataRes = await this.f_ajax('GET', v_url, '', oModel.getProperty("/token"));

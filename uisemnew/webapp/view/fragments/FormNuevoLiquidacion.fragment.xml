@@ -44,9 +44,28 @@
                     </FlexBox>
                     <VBox class="sapUiContentPadding">
                         <Toolbar width="100%" >
+                            <Label text="Tipo Comprobante : " textAlign="End" width="40%" design="Bold"></Label>
+                            <Select id="cmb_tipo_comprobante" items="{myParam>/T_TIP_COMP}" width="60%" selectedKey="" change="f_change_tipo_comprobante" > 
+                                <core:ListItem key="" text=" - Seleccionar" />
+                                <core:ListItem key="{myParam>TIP_COMP}" text="{myParam>TIP_COMP} - {myParam>DESC_COMP}"/>
+                            </Select>
+                            <ToolbarSpacer></ToolbarSpacer>
+                        </Toolbar>        
+                        <Toolbar width="100%" >
+                            <Label text="Nro Comprobante : " textAlign="End" width="40%" design="Bold"></Label>
+                            <Input id="txt_nro_comprobante"  width="60%"  editable="true" placeholder="CCCC-NNNNNNNN"/> 
+                            <ToolbarSpacer></ToolbarSpacer>
+                        </Toolbar> 	    
+                        <Toolbar width="100%"> 
+                            <Label text="Fecha de Documento : " textAlign="End" width="40%" design="Bold"></Label>
+                            <DatePicker id="txt_fecha_gasto" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy" width="60%" placeholder="Por ejemplo: dd/mm/yyyy"/>
+                            <ToolbarSpacer></ToolbarSpacer>
+                        </Toolbar>                                                              
+                        <Toolbar width="100%" >
                             <Label text="Concepto gasto : " textAlign="End" width="40%" design="Bold"></Label> 
-                            <Select id="cmb_concepto_gasto" items="{myParam>/T_CONCEPTO}" width="60%" change="f_change_concepto_gasto">
-                                <core:ListItem key="{myParam>ID_CONCEPTO}" text="{myParam>ID_CONCEPTO} - {myParam>DES_CONCEPTO}"/> 
+                            <Select id="cmb_concepto_gasto" items="{ path: 'myParam>/T_CONCEPTO',length:1000}"  width="60%" selectedKey="" change="f_change_concepto_gasto">                               
+                                <core:ListItem key="" text=" - Seleccionar" />  
+                                <core:ListItem key="{myParam>ID_CONCEPTO} - {myParam>LIMITE} - {myParam>CLASIF_1}" text="{myParam>ID_CONCEPTO} - {myParam>DES_CONCEPTO}"/> 
                             </Select> 
                             <ToolbarSpacer></ToolbarSpacer>
                         </Toolbar>	
@@ -55,34 +74,27 @@
                             <Input id="txt_descripcion_gasto" placeholder="Detallar el gasto realizado (50)" width="60%" editable="true"/> 
                             <ToolbarSpacer></ToolbarSpacer>
                         </Toolbar> 	 
-                        <Toolbar width="100%"> 
-                            <Label text="Fecha de Documento : " textAlign="End" width="40%" design="Bold"></Label>
-                            <DatePicker id="txt_fecha_gasto" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy" width="60%" placeholder="Por ejemplo: dd/mm/yyyy"/>
+
+                        <Toolbar width="100%" id="bar_placa">
+                            <Label text="Placa : " textAlign="End" width="40%" design="Bold"></Label>
+                            <ComboBox id="cmb_placa" editable="false" items="{ path: 'myParam>/T_PLACA'}" 
+                                placeholder="Seleccione placa" required="true" width="60%">
+                                <core:Item key="{myParam>PLACA}" text="{myParam>PLACA} - {myParam>PLACA_DESC}"/>
+                            </ComboBox>                            
                             <ToolbarSpacer></ToolbarSpacer>
-                        </Toolbar>
-                        <Toolbar width="100%" > 
+                        </Toolbar>                                            
+                        <Toolbar width="100%" id="bar_ruc_nif"> 
                             <Label text="RUC / NIF : " textAlign="End" width="40%" design="Bold"></Label> 
                             <Input id="txt_ruc_nif_proveedor" value="" valueLiveUpdate="true" change="f_change_ruc_liveupdate_form_liquidacion" width="60%"/> 
                             <ToolbarSpacer></ToolbarSpacer> 
                         </Toolbar>
-                        <Toolbar width="100%" > 
+                        <Toolbar width="100%" id="bar_razon_social"> 
                             <Label text="Razón Social : " textAlign="End" width="40%" design="Bold"></Label> 
                             <Input id="txt_razon_social" value=""  width="60%"/> 
                             <ToolbarSpacer></ToolbarSpacer> 
                         </Toolbar>
-                        <Toolbar width="100%" >
-                            <Label text="Tipo Comprobante : " textAlign="End" width="40%" design="Bold"></Label>
-                            <Select id="cmb_tipo_comprobante" items="{myParam>/T_TIP_COMP}" width="60%" selectedKey=""  > 
-                                <core:ListItem key="{myParam>TIP_COMP}" text="{myParam>TIP_COMP} - {myParam>DESC_COMP}"/>
-                            </Select>
-                            <ToolbarSpacer></ToolbarSpacer>
-                        </Toolbar> 
                         
-                        <Toolbar width="100%" >
-                            <Label text="Nro Comprobante : " textAlign="End" width="40%" design="Bold"></Label>
-                            <Input id="txt_nro_comprobante"  width="60%"  editable="true" placeholder="CCCC-NNNNNNNN"/> 
-                            <ToolbarSpacer></ToolbarSpacer>
-                        </Toolbar> 	 
+
                         <Toolbar width="100%" >
                             <Label text="Importe Total : " textAlign="End" width="40%" design="Bold"></Label>
                             <Input id="txt_monto_gasto" type="Number" width="60%" editable="true" liveChange="f_live_change_monto_gasto_form_liquidacion"/>
@@ -90,42 +102,44 @@
                         </Toolbar>
                         <Toolbar width="100%">
                             <Label text="Moneda Gasto : " textAlign="End" width="40%" design="Bold"></Label>
-                            <Select id="cmb_moneda_gasto" width="60%" selectedKey="PEN"> 
+                            <Select id="cmb_moneda_gasto" width="60%" >                               
                                 <core:Item key="PEN" text="PEN - Soles" />
                                 <core:Item key="USD" text="USD - Dólares" />
                             </Select>
                             <ToolbarSpacer></ToolbarSpacer>
                         </Toolbar>
-                        <Toolbar width="100%">
+                        <Toolbar width="100%" id="bar_imp_otros_cargos">
                             <Label text="Imp. Otros cargos :" textAlign="End" width="40%" design="Bold"></Label>
                             <CheckBox id="idompotroscheck" selected="false" width="20%" valueState="Information" select="evtCheckOI"/>
                             <Input id="idompotros" enabled="false" value=""  width="40%"/> 
                             <ToolbarSpacer></ToolbarSpacer>
-                        </Toolbar>                        
-                        <Toolbar width="100%" >
+                        </Toolbar>   
+                        <Toolbar width="100%" id="bar_gasto_con_oc">
+                            <Label text="Gasto con OC  :" textAlign="End" width="40%" design="Bold"></Label>
+                            <CheckBox id="idgastosoccheck" selected="false" width="20%" valueState="Information" select="evtCheckGO"/>
+                            <Input id="idgastosoc" enabled="false" value=""  width="40%"/> 
+                            <ToolbarSpacer></ToolbarSpacer>
+                        </Toolbar>                                              
+                        <Toolbar width="100%" id="bar_ind_igv">
                             <Label text="Ind. IGV: " textAlign="End" width="40%" design="Bold"></Label>
                             <Select id="cmb_iva" width="60%" selectedKey=""> 
                                 <core:Item key="" text="- Seleccionar" />
-                                <core:Item key="C0" text="0% IGV - Compras no gravadas" />
-                                <core:Item key="C1" text="18% IGV - Compras gravadas" />
-                                <core:Item key="C2" text="18% IGV - Compras no deducibles" />
-                                <core:Item key="C8" text="10% IGV - Compras gravadas" />
+                                <core:Item key="C0" text="No gravado" />
+                                <core:Item key="C1" text="IGV 18%" />
+                                <core:Item key="C7" text="IGV 10%" />
+                                <core:Item key="GR" text="No deducible" />
                             </Select>
                             <ToolbarSpacer></ToolbarSpacer>
                         </Toolbar>
-                        <Toolbar width="100%">
+                        <Toolbar width="100%" id="bar_ceco">
                             <Label text="CECO : " textAlign="End" width="40%" design="Bold"></Label>
-<!--                             <Select id="cmb_ceco" items="{ path: 'myParam>/T_OBJ_CO', length:3500 }" width="60%" selectedKey="">
-                                <core:ListItem key="{myParam>OBJ_CO}" text="{myParam>OBJ_CO} - {myParam>DESC_OBJ_CO}"/>
-                            </Select> -->
-
-                            <ComboBox id="cmb_ceco" editable="true" items="{ path: 'myParam>/T_OBJ_CO'}" 
+                            <ComboBox id="cmb_ceco" editable="true" items="{ path: 'myParam>/T_OBJ_CO',length:1000}" 
                                 placeholder="- Seleccione ceco" required="true" width="60%">
                                 <core:Item key="{myParam>OBJ_CO}" text="{myParam>OBJ_CO} - {myParam>DESC_OBJ_CO}"/>
                             </ComboBox>                            
                             <ToolbarSpacer></ToolbarSpacer>
                         </Toolbar>
-                        <Toolbar width="100%" >
+                        <Toolbar width="100%" id="bar_doc">
                             <Label text="Documento : " textAlign="End" width="40%" design="Bold"></Label>
                             <u:FileUploader placeholder="(obligatorio) Adjuntar sustento de gasto" id="file_input_documento" width="60%" name="file_input_documento" buttonText="clic en navegar, y adjuntar documento" tooltip="Subir fichero" change="onFileUploaderChange"/>
                             <ToolbarSpacer></ToolbarSpacer>
@@ -168,7 +182,7 @@
                                 <Label text="{myParam>FEC_GTO}" width="100%" textAlign="Left" wrapping="true"/>
                                 <Label text="{myParam>IMP_GTO}" width="100%" textAlign="Left" wrapping="true"/>
                                 <Label text="{myParam>MON_GTO}" width="100%" textAlign="Left" wrapping="true"/>
-                                <Text text="{path: 'myParam>EST_GTO', formatter: 'f_format_est_gto'}" /> 
+                                <Text text="{path: 'myParam>EST_GTO', formatter: '.f_format_est_gto'}" /> 
                                 <Label text="{myParam>ERP_OBJTYPE}" width="100%" textAlign="Left" wrapping="true"/>
 
                                 <FlexBox justifyContent="Start"> 

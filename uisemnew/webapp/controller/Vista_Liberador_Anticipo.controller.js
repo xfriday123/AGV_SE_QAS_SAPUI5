@@ -30,8 +30,8 @@ sap.ui.define([
             $.ajax({
                 type: "GET",
                 async: false,
-                //url: "/cpblcase/getDM.php", 
-                url: "/cpblcase/getUser.php",
+                //url: "/cpblcase/getDM", 
+                url: "/cpblcase/getUser",
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'ContentType': 'application/json',
@@ -161,9 +161,68 @@ sap.ui.define([
             this.getView().byId("obj_tipo_solicitud").setText( this.f_format_tipo_solicitud(oModel.getProperty(oContext.getPath() + "/TIP_SOL")) );
             this.getView().byId("obj_estado_solicitud").setText( this.f_format_est_sol( oModel.getProperty(oContext.getPath() + "/EST_SOL")) );
         },
-        f_eliminar_anticipo: async function() {
+        onPressCrearMotivo: function () {
+            var oView = this.getView();
+            var item = this.getView().byId("idAnticipoesTable").getSelectedItem();
+             
+            if (!item) { 
+                sap.m.MessageBox.information("Debe seleccionar 1 registro.");
+                return;
+            }                     
+            var oMotivoModel = new JSONModel({            
+                DESC_OBJ_MOT: ""
+            });
+            oView.setModel(oMotivoModel, "motivoModel");
+
+            if (!this.byId("dialogCrearMotivo")) {
+                Fragment.load({
+                    id: oView.getId(),
+                    name: "nsnew.uisemnew.view.fragments.CrearMotivo", 
+                    controller: this
+                }).then(function (oDialog) {
+
+                    oView.addDependent(oDialog);
+                    oDialog.setTitle(`Motivo`);  
+
+                    oDialog.open();
+                });
+            } else {
+                oMotivoModel.setData({               
+                    DESC_OBJ_MOT: ""
+                });
+                this.byId("dialogCrearMotivo").open();
+            }
+        },  
+        onFormMotivo: function() {
+            this.onGuardarMotivo();
+        },        
+        onCancelar: function(idDialog) {
+            this.byId(`${idDialog}`).close(); 
+            this.byId(`${idDialog}`).destroy();  
+        },         
+        onGuardarMotivo: function() {
+            console.log("GUARDAR motivo");
+            var oView = this.getView();
+            var oMotivoModel = oView.getModel("motivoModel");
+            var sMotivo = oMotivoModel.getProperty("/DESC_OBJ_MOT");
+            var item = this.getView().byId("idAnticipoesTable").getSelectedItem();
+             
+            if (!item) { 
+                sap.m.MessageBox.information("Debe seleccionar 1 registro.");
+                return;
+            }             
+            if (!sMotivo) {
+                MessageToast.show("Por favor ingrese el motivo de rechazo");
+                return;
+            }
+            this.guardarMotivo(sMotivo); 
+            this.byId("dialogCrearMotivo").close();
+        },              
+        guardarMotivo: async function(sMotivo) {
             var dataRes = null;
             var oModel = this.getView().getModel("myParam");
+            var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+            var v_usuario = oModel.getProperty("/usuarioSelect");
             var item = this.getView().byId("idAnticipoesTable").getSelectedItem();
              
             if (!item) { 
@@ -173,7 +232,7 @@ sap.ui.define([
 
             var estado_solicitud = this.getView().byId("obj_estado_solicitud").getText();
 
-            var ind_esta_borrado = false;
+            var ind_esta_borrado = false; 
             if(estado_solicitud === "Borrado") {
                 ind_esta_borrado = true;
             }
@@ -184,7 +243,7 @@ sap.ui.define([
             }
 
             try {
-                const url = v_url_ini + "/postAnt.php"; 
+                const url = v_url_ini + `/postAnt?USR=${v_usuario}&SOC=${v_sociedad}&SOL=${ID_SOL}`; 
                 
                 var item = this.getView().byId("idAnticipoesTable").getSelectedItem();
                 var objeto = item.getBindingContext("myParam").getObject();
@@ -193,6 +252,13 @@ sap.ui.define([
                     let data = { 
                         METHOD: "U", 
                         EST_ORD: "R",
+                        T_NOTA: [
+                            {
+                            "NOTA" : sMotivo,
+                            "TIPO_REF" : "O",
+                            "ID_REF" : objeto.ID_ORD
+                            }
+                        ],
                         ID_ORD: objeto.ID_ORD
                     }
               
@@ -235,7 +301,8 @@ sap.ui.define([
             var dataRes = null;
             var oModel = this.getView().getModel("myParam");
             var item = this.getView().byId("idAnticipoesTable").getSelectedItem();
-             
+            var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+            var v_usuario = oModel.getProperty("/usuarioSelect");
             if (!item) { 
                 sap.m.MessageBox.information("Debe seleccionar 1 registro.");
                 return;
@@ -253,7 +320,7 @@ sap.ui.define([
             }
 
             try {
-                const url = v_url_ini + "/getLibAnt.php"; 
+                const url = v_url_ini + `/getLibAnt?USR=${v_usuario}&SOC=${v_sociedad}`;
                 let SOC = oModel.getProperty("/empresa_seleccionada");  
                 var item = this.getView().byId("idAnticipoesTable").getSelectedItem();
                 var objeto = item.getBindingContext("myParam").getObject();
@@ -304,9 +371,10 @@ sap.ui.define([
             var urlAjax;
             var oModel = this.getView().getModel("myParam"); 
             var v_sociedad = oModel.getProperty("/empresa_seleccionada");
-            
+            var v_usuario = oModel.getProperty("/usuarioSelect");
+
             try {
-                urlAjax = v_url_ini + `/getLibAnt.php?SOC=${v_sociedad}`;
+                urlAjax = v_url_ini + `/getLibAnt?SOC=${v_sociedad}&USR=${v_usuario}`;
                 
                 if(ind_conecta_json_sap == "1") {
                     BusyIndicator.show(0);
@@ -590,7 +658,10 @@ sap.ui.define([
             }.bind(this));
         },
         _enviarSolicitudLiberacion: function(oPayload) {
-            var sUrl = v_url_ini + "/postAnt.php";
+            var oModel = this.getView().getModel("myParam");
+            var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+            var v_usuario = oModel.getProperty("/usuarioSelect");            
+            var sUrl = v_url_ini + `/postAnt?USR=${v_usuario}&SOC=${v_sociedad}`;
             $.ajax({
                 url: sUrl,
                 method: "POST",

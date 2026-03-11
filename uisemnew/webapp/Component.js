@@ -76,7 +76,7 @@ sap.ui.define([
                         {"id": "E", "descripcion": "Usuario E"}, 
                     ],
                     "REGEX_COMPROBANTE" : "/^[A-Za-z0-9]{4}-[A-Za-z0-9]{8}$/",
-                    "sol_field1": {"descripcion": "Orden de Transporte", "ind_active_visible": true},  //activado para sociedad La calera
+                    "sol_field1": {"descripcion": "Pago con tarjeta", "ind_active_visible": true},  //activado para sociedad La calera
                 };
                 var oModel = new sap.ui.model.json.JSONModel(oData);
                 this.setModel(oModel, "myParam");

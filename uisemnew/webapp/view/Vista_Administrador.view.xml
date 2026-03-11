@@ -47,8 +47,7 @@
 												<tab:template>
 													<Label text="{myParam>DESC_OBJ_CO}"/>
 												</tab:template>
-											</tab:Column>
-											
+											</tab:Column>																				
 											<tab:Column width="20%" hAlign="Center">
 												<Text text="Acción"/>
 												<tab:template>
@@ -63,6 +62,49 @@
 									</tab:Table>
 								</content>
 							</IconTabFilter>  
+							<IconTabFilter key="placa" text="Placas" count="{myParam>/listaObj_pl/length}" icon="sap-icon://sap-box">
+								<content> 
+									<tab:Table id="idTablaPlacas"  sort="sortDeliveryDate" rows="{ path: 'myParam>/listaObj_pl'}" selectionMode="None" width="100%">
+										<tab:extension>
+                                        	<OverflowToolbar >
+												<core:Icon src="sap-icon://activity-items" alt="Cart" size="1.25rem"/>
+												<Title text="Tabla de placas ({myParam>/listaObj_pl/length})"/>
+												<ToolbarSpacer/> 
+									
+												<Button text="Añadir placas" type="Transparent" icon="sap-icon://sys-add" press="onPressCrearPlaca"/>
+												<Button text="Descargar excel" type="Transparent" icon="sap-icon://excel-attachment" press=".onPressExcelPlacas('/listaObj_pl','ReportePlacas')"/>
+											</OverflowToolbar>
+                                    	</tab:extension>
+										<tab:noData>
+											<Link class="sapUiMediumMargin" text="No se hallaron los centros de costos."/>
+										</tab:noData>
+										<tab:columns>
+											<tab:Column width="40%" hAlign="Center">
+												<Text text="ID"/>
+												<tab:template>
+													<Label text="{myParam>PLACA}"/>
+												</tab:template>
+											</tab:Column>
+											<tab:Column width="40%" hAlign="Center">
+												<Text text="Descripción"/>
+												<tab:template>
+													<Label text="{myParam>PLACA_DESC}"/>
+												</tab:template>
+											</tab:Column>																				
+											<tab:Column width="20%" hAlign="Center">
+												<Text text="Acción"/>
+												<tab:template>
+												<HBox>
+													<Button tooltip="Editar" text="Editar" icon="sap-icon://edit" type="Accept" press=".onPressEditarPlaca"/>
+
+													<Button text="Eliminar" icon="sap-icon://delete" type="Reject" press=".pressEliminarPlaca($event)"/> 
+												</HBox>
+												</tab:template>
+											</tab:Column> 
+										</tab:columns>
+									</tab:Table>
+								</content>
+							</IconTabFilter> 							
 							<!--<IconTabFilter key="centro" text="T. Comprobante" count="{myParam>/listaObj_Co/length}" icon="sap-icon://lead">
 								<content>
 									<tab:Table id="idTablaTipoComprobante" selectionMode="None" sort="sortDeliveryDate" rows="{ path: 'myParam>/listaObj_Co'}" width="100%">
@@ -174,12 +216,6 @@
 												<Text text="Descripción"/>
 												<tab:template>
 													<Label text="{myParam>DESC_AREA}"/>
-												</tab:template>
-											</tab:Column>
-											<tab:Column width="20%" hAlign="Center">
-												<Text text="Ceco"/>
-												<tab:template>
-													<Label text="{myParam>OBJ_CO}"/>
 												</tab:template>
 											</tab:Column>
 											<tab:Column width="20%" hAlign="Center">
@@ -309,6 +345,20 @@
 													<Label text="{myParam>DES_CONCEPTO}"/>
 												</tab:template>
 											</tab:Column>
+											<tab:Column width="40%" hAlign="Center">
+												<Text text="Limite"/>
+												<tab:template>
+													<Label text="{myParam>LIMITE}"/>
+												</tab:template>
+											</tab:Column>	
+											 <tab:Column width="20%" hAlign="Center">
+												<Text text="Id Gasto Peaje"/>
+												<tab:template>
+													<HBox>
+														<CheckBox selected="{path: 'myParam>CLASIF_1', formatter: '.formatXtoBoolean'}" select="onPressActivacionPeaje" editable="true"/>   
+													</HBox>
+												</tab:template>
+											</tab:Column> 												
 											<!--<tab:Column width="40%" hAlign="Center">
 												<Text text="Alimento"/>
 												<tab:template>
@@ -395,62 +445,37 @@
 												<tab:template>
 													<Label text="{path: 'myParam>USERNAME'}" wrapping="true"/>
 												</tab:template>
-											</tab:Column>
-											<!--<tab:Column width="15%" hAlign="Center">
-												<Text text="ZONA"/>
-												<tab:template>
-													<Label text="{myParam>ZONA}" wrapping="true"/>
-												</tab:template>
-											</tab:Column>
+											</tab:Column>		
 											<tab:Column width="15%" hAlign="Center">
-												<Text text="Bandeja de solicitudes"/>
+												<Text text="Grupo Autorización"/>
 												<tab:template>
-													<Avatar src="sap-icon://sap-box" displaySize="XS" visible="{path: 'myParam>BAND_S_CHECK',formatter: '.txtVisibleForm'}"
-														displayShape="Square"/>
+													<Label text="{path: 'myParam>GPO_AUT'}" wrapping="true"/>
 												</tab:template>
-											</tab:Column>
+											</tab:Column>	
 											<tab:Column width="15%" hAlign="Center">
-												<Text text="Bandeja de anticipos"/>
+												<Text text="Grupo Liberación"/>
 												<tab:template>
-													<Avatar src="sap-icon://travel-expense" displaySize="XS" visible="{path: 'myParam>BAND_A_CHECK',formatter: '.txtVisibleForm'}"
-														displayShape="Square"/>
+													<Label text="{path: 'myParam>GPO_LIB'}" wrapping="true"/>
 												</tab:template>
-											</tab:Column>
-											<tab:Column width="20%" hAlign="Center">
-												<Text text="Liberador de anticipos/liquidaciones"/>
-												<tab:template>
-													<Avatar src="sap-icon://travel-expense-report" displaySize="XS" visible="{path: 'myParam>LIB_CHECK',formatter: '.txtVisibleForm'}"
-														displayShape="Square"/>
-												</tab:template>
-											</tab:Column>
+											</tab:Column>		
 											<tab:Column width="15%" hAlign="Center">
-												<Text text="Bandeja de liquidaciones"/>
+												<Text text="Centro de costo"/>
 												<tab:template>
-													<Avatar src="sap-icon://batch-payments" displaySize="XS" visible="{path: 'myParam>BAND_L_CHECK',formatter: '.txtVisibleForm'}"
-														displayShape="Square"/>
+													<Label text="{path: 'myParam>OBJ_CO'}" wrapping="true"/>
 												</tab:template>
-											</tab:Column>
+											</tab:Column>				
 											<tab:Column width="15%" hAlign="Center">
-												<Text text="Administrador de datos"/>
+												<Text text="Caja"/>
 												<tab:template>
-													<Avatar src="sap-icon://key-user-settings" displaySize="XS" visible="{path: 'myParam>ADM_DATOS',formatter: '.txtVisibleForm'}"
-														displayShape="Square"/>
+														<CheckBox selected="{path: 'myParam>ID_CAJA', formatter: '.formatXtoBoolean'}" editable="false"/>  
 												</tab:template>
-											</tab:Column>
+											</tab:Column>		
 											<tab:Column width="15%" hAlign="Center">
-												<Text text="Bandeja aprobación jefatura"/>
+												<Text text="Tarjeta"/>
 												<tab:template>
-													<Avatar src="sap-icon://accept" displaySize="XS" visible="{path: 'myParam>BAND_1_CHECK',formatter: '.txtVisibleForm'}"
-														displayShape="Square"/>
+														<CheckBox selected="{path: 'myParam>ID_TARJETA', formatter: '.formatXtoBoolean'}" editable="false"/>  
 												</tab:template>
-											</tab:Column>
-											<tab:Column width="15%" hAlign="Center">
-												<Text text="Bandeja aprobación flota"/>
-												<tab:template>
-													<Avatar src="sap-icon://accept" displaySize="XS" visible="{path: 'myParam>BAND_2_CHECK',formatter: '.txtVisibleForm'}"
-														displayShape="Square"/>
-												</tab:template>
-											</tab:Column> -->
+											</tab:Column>																																																										
 											<tab:Column width="15%" hAlign="Center">
 												<Text text="Acción"/>
 												<tab:template>
@@ -555,6 +580,47 @@
 									</tab:Table>
 								</content>
 							</IconTabFilter> 
+							<IconTabFilter key="rendidor" text="Usuario alternativo" count="{myParam>/listaUserRendidor/length}" icon="sap-icon://citizen-connect">
+								<content>
+									<tab:Table id="idTableUser" selectionMode="None" sort="sortDeliveryDate" rows="{ path: 'myParam>/listaUserRendidor'}"  width="100%">
+										<tab:extension>
+                                        	<OverflowToolbar >
+												<core:Icon src="sap-icon://citizen-connect" alt="Cart" size="1.25rem"/>
+												<Title text="Tabla de usuarios ({myParam>/listaUserRendidor/length})" />
+												<ToolbarSpacer/>
+											 	<Button text="Añadir usuario" type="Transparent" icon="sap-icon://sys-add" press="onPressCrearUser"/>
+												<Button text="Descargar excel" type="Transparent" icon="sap-icon://excel-attachment" press="onPressExcelUser"/>
+											</OverflowToolbar>
+                                   	 	</tab:extension>
+										<tab:noData>
+											<Link class="sapUiMediumMargin" text="No se hallaron los usuarios."/>
+										</tab:noData>
+										<tab:columns>
+											<tab:Column width="40%" hAlign="Center">
+												<Text text="ID"/>
+												<tab:template>
+													<Label text="{myParam>ID_USR}"/>
+												</tab:template>
+											</tab:Column>
+											<tab:Column width="40%" hAlign="Center">
+												<Text text="Descripción"/>
+												<tab:template>
+													<Label text="{myParam>ID_USR_SUP}"/>
+												</tab:template>
+											</tab:Column>
+											<tab:Column width="20%" hAlign="Center">
+												<Text text="Acción"/>
+												<tab:template>
+													<HBox>							
+														<Button text="Editar" tooltip="Editar" icon="sap-icon://edit" type="Accept" press=".onPressEditarUser($event)"/> 						
+														<Button text="Eliminar" icon="sap-icon://delete" type="Reject" press=".pressEliminarUser($event)"/>
+													</HBox>
+												</tab:template>
+											</tab:Column> 
+										</tab:columns>
+									</tab:Table>
+								</content>
+							</IconTabFilter> 						
 							<!-- <IconTabFilter key="ruc" text="Servicio RUC"  icon="sap-icon://building"
 								iconColor="Negative">
 								<content>

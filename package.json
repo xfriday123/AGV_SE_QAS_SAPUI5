@@ -6,7 +6,11 @@
     "clean": "rimraf resources mta_archives mta-op*",
     "build": "rimraf resources mta_archives && mbt build --mtar archive",
     "deploy": "cf deploy mta_archives/semnew_1.0.2.mtar",
-    "undeploy": "cf undeploy semnew --delete-services --delete-service-keys --delete-service-brokers"
+    "undeploy": "cf undeploy semnew --delete-services --delete-service-keys --delete-service-brokers",
+    "run": "mbt build --mtar archive && cf deploy C:\\Users\\admin\\Documents\\RIVERCONGIT\\AGV_SE_QAS_SAPUI5\\mta_archives\\archive.mtar --delete-services",
+    "login": "cf login  -u smart.rc.cloud@gmail.com -p Smartcloud.2025 -a https://api.cf.br10.hana.ondemand.com -o \"Rivercon.com S.A.C. (CPEA)_agv-smartexpenses-1roymbgv\" -s \"AGV - SE\"",
+    "watch": "start msedge --inprivate https://rivercon-com-s-a-c---cpea--agv-smartexpenses-1roymbgv-a162444e4.cfapps.br10.hana.ondemand.com/index.html?sap-ui-debug=true"
+
   },
   "devDependencies": {
     "mbt": "^1.2.27",

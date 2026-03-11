@@ -91,8 +91,8 @@ sap.ui.define([
                 $.ajax({
                     type: "GET",
                     async: false,
-                    //url: "/cpblcase/getDM.php", 
-                    url: "/cpblcase/getUser.php",
+                    //url: "/cpblcase/getDM", 
+                    url: "/cpblcase/getUser",
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'ContentType': 'application/json',
@@ -202,6 +202,7 @@ sap.ui.define([
 
                 try {
                     var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+                    var v_usuario = oModel.getProperty("/usuarioSelect");
                     //var v_solicitud_sel_obj = oModel.getProperty("/solicitudSeleccionada"); 
                     var v_solicitud_sel_obj = oModel.getProperty("/solicitud_selected_cab/0");
 
@@ -221,8 +222,8 @@ sap.ui.define([
                     //-------------------------------------------------------------------------
 
 
-
-                    v_url = v_url_ini + "/" + `getDetSol.php?USER=adlira&SOC=${v_sociedad}&SOL=${v_solicitud_sel_obj.ID_SOL}`;
+                    
+                    v_url = v_url_ini + "/" + `getDetSol?USR=${v_usuario}&SOC=${v_sociedad}&SOL=${v_solicitud_sel_obj.ID_SOL}`;
 
                     if (ind_conecta_json_sap == "1") {
                         dataRes = await this.f_ajax('GET', v_url, '', oModel.getProperty("/token"));
@@ -233,6 +234,18 @@ sap.ui.define([
                                 v_data_ord_cab = dataRes.T_ORD;
                                 v_data_sol_cab = dataRes.T_SOL;
                                 v_data_adj_cab = dataRes.T_ADJ;
+                                if (v_data_liq_cab.length > 0) {
+                                    var ultimo = v_data_liq_cab.length-1;
+                                    if(v_data_liq_cab[ultimo].EST_LIQ=="R"){
+                                        MessageToast.show("Liquidacion - Motivo de rechazo: "+ v_data_liq_cab[ultimo].NOTA);
+                                    }
+                                }
+                               if (v_data_ord_cab.length > 0) {
+                                    var ultimo = v_data_ord_cab.length-1;
+                                    if(v_data_ord_cab[ultimo].EST_ORD=="R"){
+                                        MessageToast.show("Anticipo - Motivo de rechazo: "+ v_data_ord_cab[ultimo].NOTA);
+                                    }
+                                }
 
                                 //v_data_liq_cab = v_data_liq_cab.filter(item => 
                                 //    ["C", "V", "L"].includes(item.EST_LIQ)
@@ -293,16 +306,47 @@ sap.ui.define([
             },
             f_change_tipo_solicitud: function () {
                 var v_tipo_solicitud = sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "cmb_tipo_solicitud").getSelectedKey();
+                var oModel = this.getView().getModel("myParam");
+                var dataRes = oModel.getProperty("/listauser");
+                
+/*                 if (dataRes[0].ID_CAJA == "X" && v_tipo_solicitud == "CCH") {
+                    sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "btnNuevaSolicitud").setProperty("enabled", true);
+                }else if (v_tipo_solicitud == "CCH" && dataRes[0].ID_CAJA != "X") {
+                    sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "btnNuevaSolicitud").setProperty("enabled", false);
+                    MessageToast.show("Usuario no autorizado para crear solicitudes de caja chica");
+                }else{
+                    sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "btnNuevaSolicitud").setProperty("enabled", true);
+                }       */         
+
                 //console.log("v_tipo_solicitud");
-                //console.log(v_tipo_solicitud);
-                if (v_tipo_solicitud == "ERE" || v_tipo_solicitud == "REE") {
-                    sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "txt_sol_field1").setProperty("editable", true);
+                //console.log(v_tipo_solicitud);v_tipo_solicitud == "ERE" || 
+
+                if (v_tipo_solicitud != "CCH") {
+                    sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "idpagotarjetacheck").setProperty("editable", true);
                 }
                 else {
-                    sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "txt_sol_field1").setValue("");
-                    sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "txt_sol_field1").setProperty("editable", false);
+                    //sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "txt_sol_field1").setValue("");
+                    sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "idpagotarjetacheck").setProperty("editable", false);
                 }
             },
+            evtCheckPT: function (evt) {
+                var key = evt.getSource().getSelected();
+                var dataRes = oModel.getProperty("/listauser");  
+                var oModel = this.getView().getModel("myParam");              
+                if (key && dataRes[0].ID_TARJETA == "X") {
+                    sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "btnNuevaSolicitud").setProperty("enabled", true);
+                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idgastosoc").setEnabled(true);
+                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idgastosoc").setValue("");
+                } else if(key && dataRes[0].ID_TARJETA != "X"){
+
+                    sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "btnNuevaSolicitud").setProperty("enabled", false);
+                    MessageToast.show("Usuario no autorizado para crear solicitudes pagos con tarjeta");
+                    
+                }else {                    
+                   sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idgastosoc").setEnabled(true);
+
+                }
+            },            
             onPrint: function () {
                 //this.getView().setBusy(true); 
                 //var desIGV = ''; 
@@ -637,14 +681,15 @@ sap.ui.define([
                 EST = EST || "A,C,G"
 
                 try {
-                    var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+                    var v_sociedad = oModel.getProperty("/empresa_seleccionada");      
+                    var v_usuario = oModel.getProperty("/usuarioSelect");              
                     var oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({ pattern: "yyyy-MM-dd" });
                     var v_fecha_referencia_fin = new Date();
                     v_fecha_referencia_fin.setFullYear(v_fecha_referencia_fin.getFullYear() + 1);
                     var v_fecha_formateada_ini = "2023-08-10";
                     var v_fecha_formateada_fin = oDateFormat.format(v_fecha_referencia_fin);
 
-                    v_url = v_url_ini + `/getSol.php?SOC=${v_sociedad}&FecD=${v_fecha_formateada_ini}&FecH=${v_fecha_formateada_fin}&EST=${EST}`;
+                    v_url = v_url_ini + `/getSol?USR=${v_usuario}&SOC=${v_sociedad}&FecD=${v_fecha_formateada_ini}&FecH=${v_fecha_formateada_fin}&EST=${EST}`;
 
                     if (ind_conecta_json_sap === "1") {
                         dataRes = await this.f_ajax('GET', v_url, '', oModel.getProperty("/token"));
@@ -703,16 +748,19 @@ sap.ui.define([
                 btnNuevaSolicitud.setEnabled(false)
                 try {
                     var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+                    var v_usuario = oModel.getProperty("/usuarioSelect");
                     var v_tip_sol = sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "cmb_tipo_solicitud").getSelectedKey();
                     var v_fec_sol = sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "txt_fecha_solicitud").getValue();
                     var v_mot_sol = sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "txt_motivo").getValue();
 
 
                     //analiza campos customizados----
-                    var v_sol_field_1 = sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "txt_sol_field1").getValue();
+                    var v_sol_field_1 = "";//sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "txt_sol_field1").getValue();
                     //-------------------------------
-
-                    v_url = v_url_ini + "/getSol.php";
+                    var v_idpagotarjetacheck = sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "idpagotarjetacheck").getSelected();//GM-17122025
+                    v_idpagotarjetacheck = v_idpagotarjetacheck ? 'X' : '';
+                    //----------------------------------------
+                    v_url = v_url_ini + "/getSol?SOC=" + v_sociedad + "&USR=" + v_usuario;
 
                     if (ind_conecta_json_sap == "1") {
                         let data = {
@@ -724,6 +772,7 @@ sap.ui.define([
                             SOCIEDAD: v_sociedad,
                             //Campos customizados
                             FIELD1: v_sol_field_1,
+                            ID_TARJETA: v_idpagotarjetacheck //GM-17122025
                         };
 
                         //console.log('data');
@@ -963,9 +1012,11 @@ sap.ui.define([
 
                         //valida campos customizados--------------
                         if (sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "tool_txt_sol_field1").getProperty("visible") == true) {
-                            //si el campo está habilitado en la sociedad, configura validación
-                            if (v_tip_sol == "ERE" || v_tip_sol == "REE") {
-                                var v_sol_field_1 = sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "txt_sol_field1").getValue();
+                            //si el campo está habilitado en la sociedad, configura validaciónv_tip_sol == "ERE" || 
+                            if (v_tip_sol == "REE") {
+                                //var v_sol_field_1 = sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "txt_sol_field1").getValue();
+                                var v_idpagotarjetacheck = sap.ui.core.Fragment.byId('NuevaSolicitudDialog', "idpagotarjetacheck").getSelected();//GM-17122025
+                                v_idpagotarjetacheck = v_idpagotarjetacheck ? 'X' : '';
                                 /* if(v_sol_field_1 == undefined || v_sol_field_1 == ""){
                                     sap.m.MessageBox.information("Por favor, valide el campo obligatorio");
                                     return;
@@ -1029,7 +1080,9 @@ sap.ui.define([
                 let ok = await this.MessageBoxPress('information', "Está seguro que quieres eliminar la solicitud?")
                 if (ok) {
                     try {
-                        const url = v_url_ini + "/getSol.php";
+                        var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+                        var v_usuario = oModel.getProperty("/usuarioSelect");                       
+                        const url = v_url_ini + "/getSol?SOC=" + v_sociedad + "&USR=" + v_usuario;                      
                         var data = { METHOD: "D", "ID_SOL": oData[0].ID_SOL }
                         var that = this;
                         if (ind_conecta_json_sap === "1") {
@@ -1130,10 +1183,9 @@ sap.ui.define([
                 var oModel = oView.getModel("myParam");
                 var lista_cab_liq = oModel.getProperty("/lista_liquidacion_cab");
                 var lista_cab_ordenes = oModel.getProperty("/lista_ord_cab");
-
+                this.getView().getModel("myParam").setSizeLimit(10000);
                 var oBindingContext = this.getView().byId("objHeaderSolicitud").getBindingContext("myParam");
                 var v_tip_sol = oBindingContext.getProperty("TIP_SOL");
-
                 //console.log("p_idDialog", p_idDialog);
                 //console.log("type", type);
                 //console.log("oData", oData);
@@ -1396,8 +1448,9 @@ sap.ui.define([
                     }.bind(this));   */
                 this.ogDialog.setTitle(`${title}`);
 
+  
                 this.ogDialog.open();
-                this.dialog_data(type, oData, p_idDialog);
+                this.dialog_data(type, oData, p_idDialog);               
                 var oInput = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_nro_comprobante");
                 if (oInput != undefined) {
                     //   oInput.attachBrowserEvent("keyup", this.f_onKeyUp_sunat, this);
@@ -1418,7 +1471,8 @@ sap.ui.define([
                 var oModel = this.getView().getModel("myParam");
                 var lista_cab_ordenes = oModel.getProperty("/lista_ord_cab");
                 var v_motivo_sol = oModel.getProperty("/solicitud_selected_cab/0/MOT_SOL");
-
+                var v_lista_user = oModel.getProperty("/listauser");
+                var v_ceco_usuario = v_lista_user[0].OBJ_CO; //considera que el usuario logueado solo tiene un centro de costo asignado, por lo que toma el primero de la lista
                 oModel.setProperty("/detalleLiquidacion", []);
                 //console.log("v_motivo_sol");
                 //console.log(v_motivo_sol);
@@ -1437,17 +1491,23 @@ sap.ui.define([
 
                         var v_moneda = "";
                         var oCurrentDate = new Date();
-                        setTimeout(() => {
-                            const inputElement = document.getElementById("formNuevoLiquidacion--file_input_documento-fu_input-inner");
+                        //setTimeout(() => {
+                        //    const inputElement = document.getElementById("formNuevoLiquidacion--file_input_documento-fu_input-inner");
                             // Asignar un placeholder
-                            inputElement.placeholder = "(obligatorio) Adjuntar sustento de gasto";
-                        }, 1000);
+                        //    inputElement.placeholder = "(obligatorio) Adjuntar sustento de gasto";
+                        //}, 1000);
 
 
                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_id_liquidacion").setValue("");
                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_fecha_liquidacion").setDateValue(oCurrentDate);
                         //sap.ui.core.Fragment.byId('formNuevoLiquidacion',"txt_fecha_gasto").setDateValue(oCurrentDate); 
-                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', 'cmb_ceco').setSelectedKey('');
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', 'cmb_placa').setSelectedKey('');
+                        if (v_ceco_usuario.trim()!='') {
+                            sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_ceco").setSelectedKey(v_ceco_usuario.trim());
+                        }else{
+                            sap.ui.core.Fragment.byId('formNuevoLiquidacion', 'cmb_ceco').setSelectedKey('');
+                        }                       
+
                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', 'cmb_concepto_gasto').setSelectedKey('');
 
                         if (sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_descripcion_liquidacion").getValue() == undefined || sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_descripcion_liquidacion").getValue() == "") {
@@ -1500,6 +1560,7 @@ sap.ui.define([
 
                     sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").setSelectedKey("");
                     sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_ceco").setSelectedKey("");
+                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_placa").setSelectedKey("");
 
 
 
@@ -1585,10 +1646,11 @@ sap.ui.define([
                 var v_url = "";
                 var v_det_liq_det = "";
                 var v_arr_datos_adjunto_cab = oModel.getProperty("/lista_adj_cab");
-
+                var v_usuario = oModel.getProperty("/usuarioSelect");
+                var v_sociedad = oModel.getProperty("/empresa_seleccionada");
                 try {
                     //get liquidacion cab
-                    v_url = v_url_ini + `/getDetLiq.php?USER=adlira&LIQ=${ID}`;
+                    v_url = v_url_ini + `/getDetLiq?USR=${v_usuario}&LIQ=${ID}&SOC=${v_sociedad}`;
 
                     if (ind_conecta_json_sap == "1") {
                         dataRes = await this.f_ajax('GET', v_url, '', oModel.getProperty("/token"));
@@ -1775,6 +1837,8 @@ sap.ui.define([
 
                 var lista_cab_liq = oModel.getProperty("/lista_liquidacion_cab");
                 var lista_cab_ordenes = oModel.getProperty("/lista_ord_cab");
+                var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+                var v_usuario = oModel.getProperty("/usuarioSelect");                
 
                 var v_importe_liq_sum = 0;
                 var v_importe_ord = 0;
@@ -1788,7 +1852,7 @@ sap.ui.define([
                         //busca dealle de liquidación
                         try {
                             //get liquidacion cab
-                            v_url = v_url_ini + `/getDetLiq.php?USER=adlira&LIQ=${lista_cab_liq[i].ID_LIQ}`;
+                            v_url = v_url_ini + `/getDetLiq?USR=${v_usuario}&LIQ=${lista_cab_liq[i].ID_LIQ}&SOC=${v_sociedad}`;
                             if (ind_conecta_json_sap == "1") {
                                 dataRes = await this.f_ajax('GET', v_url, '', oModel.getProperty("/token"));
 
@@ -1811,21 +1875,17 @@ sap.ui.define([
 
 
                                 //var regexConceptoGasto = /^6/; 
-                                var regexConceptoGasRestar = /^[rR]/;
+                                var regexConceptoGasRestar = /^[rR]/;                             
 
                                 var v_importe_liq_sum = dataRes.T_LIQ_DET.reduce((sum, item) => {
                                     if (!regexConceptoGasRestar.test(item.ID_CONCEPTO)) {
-                                        return sum + parseFloat(item.IMP_GTO);
+                                        return sum + parseFloat(item.IMP_GTO)*1000;
                                     } else {
-                                        return sum - parseFloat(item.IMP_GTO);
+                                        return sum - parseFloat(item.IMP_GTO)*1000;
                                     }
-                                }, 0);
+                                }, 0); 
+                                v_importe_liq_sum=v_importe_liq_sum/1000;
 
-                                /*
-                                for(var j = 0; j < dataRes.T_LIQ_DET.length; j++) {
-                                    v_importe_liq_sum = v_importe_liq_sum + dataRes.T_LIQ_DET[j].IMP_GTO*1.0;
-                                }
-                                */
                             }
                         } catch (error) {
                             if (error == undefined) {
@@ -1859,7 +1919,8 @@ sap.ui.define([
                 var oBindingContext = oListItem.getBindingContext("myParam");
                 var oData = oBindingContext.getObject();
                 //console.log("oData", oData);
-
+                var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+                var v_usuario = oModel.getProperty("/usuarioSelect");
                 //valida estado, solo puede eliminar si está en estado creado
                 if (oData.EST_LIQ != "C") {
                     sap.m.MessageBox.information("No puede realizar la acción, verifique el estado");
@@ -1871,7 +1932,7 @@ sap.ui.define([
                     console.log("OK", ok);
 
                     try {
-                        const url = v_url_ini + "/postLiq.php";
+                        const url = v_url_ini + "/postLiq?USR=" + v_usuario + "&SOC=" + v_sociedad;
 
                         if (ind_conecta_json_sap == "1") {
                             let data = {
@@ -1927,7 +1988,8 @@ sap.ui.define([
                 //console.log("oData", oData)
                 var solicitud_orden = oModel.getProperty("/lista_ord_cab");
                 var solicitud_selected_cab = oModel.getProperty("/solicitud_selected_cab/0");
-
+                var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+                var v_usuario = oModel.getProperty("/usuarioSelect");
 
 
                 if (solicitud_selected_cab.TIP_SOL === "ERE" && solicitud_orden.length > 0) {
@@ -1943,9 +2005,8 @@ sap.ui.define([
                 if (ok) {
 
 
-                    try {
-                        const url = v_url_ini + "/postLiq.php";
-
+                    try {                      
+                        const url = v_url_ini + "/postLiq?USR=" + v_usuario + "&SOC=" + v_sociedad;
                         if (ind_conecta_json_sap == "1") {
                             let data = {
                                 METHOD: "L",
@@ -1990,6 +2051,8 @@ sap.ui.define([
                 var oListItem = oButton.getParent().getParent();
                 var oBindingContext = oListItem.getBindingContext("myParam");
                 var oData = oBindingContext.getObject();
+                var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+                var v_usuario = oModel.getProperty("/usuarioSelect");                
                 //console.log("oData", oData);
 
                 //valida estado, solo puede eliminar si está en estado creado
@@ -2001,7 +2064,7 @@ sap.ui.define([
                 let ok = await this.MessageBoxPress('information', "Está seguro que quieres eliminar el registro?")
                 if (ok) {
                     try {
-                        const url = v_url_ini + "/postAnt.php";
+                        const url = v_url_ini + "/postAnt?USR=" + v_usuario + "&SOC=" + v_sociedad;
 
 
                         if (ind_conecta_json_sap == "1") {
@@ -2165,11 +2228,13 @@ sap.ui.define([
             f_reg_anticipo: async function () {
                 var dataRes = null;
                 var oModel = this.getView().getModel("myParam");
+                var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+                var v_usuario = oModel.getProperty("/usuarioSelect");                
                 var btnRegAnticipo = sap.ui.core.Fragment.byId('formNuevoAnticipo', "btnRegAnticipo");
                 btnRegAnticipo.setEnabled(false);
 
                 try {
-                    const url = v_url_ini + "/postAnt.php";
+                    const url = v_url_ini + "/postAnt?USR=" + v_usuario + "&SOC=" + v_sociedad;
                     var oBindingContext = this.getView().byId("objHeaderSolicitud").getBindingContext("myParam");
                     var v_id_sol = oBindingContext.getProperty("ID_SOL");
                     var v_tip_sol = oBindingContext.getProperty("TIP_SOL");
@@ -2276,9 +2341,12 @@ sap.ui.define([
             },
             f_reg_nueva_liquidacion: async function () {
                 var dataRes = null;
+                var oModel = this.getView().getModel("myParam");
+                var v_sociedad = oModel.getProperty("/empresa_seleccionada");
+                var v_usuario = oModel.getProperty("/usuarioSelect");               
                 try {
 
-                    var url = v_url_ini + "/postLiq.php";
+                    var url = v_url_ini + "/postLiq?USR=" + v_usuario + "&SOC=" + v_sociedad;
 
                     if (ind_conecta_json_sap == "1") {
                         //console.log("dsadasd"); 
@@ -2402,7 +2470,7 @@ sap.ui.define([
                     console.log("OK", ok);
                      
                     try {
-                        const url = v_url_ini + "/postLiq.php";  
+                        const url = v_url_ini + "/postLiq";  
                          
                         if(ind_conecta_json_sap == "1") {
                             let data = { 
@@ -2467,7 +2535,7 @@ sap.ui.define([
                 let ok = await this.MessageBoxPress('information', "Está seguro que quieres eliminar el registro?")
                 if(ok) {
                     try {
-                        const url = v_url_ini + "/postAnt.php"; 
+                        const url = v_url_ini + "/postAnt"; 
                         
                         
                         if(ind_conecta_json_sap == "1") {
@@ -2522,7 +2590,6 @@ sap.ui.define([
 
                 if (aFiles && aFiles.length > 0) {
                     var oSelectedFile = aFiles[0]; // Acceder al primer archivo
-
                     var oReader = new FileReader();
                     oReader.onload = function (oEvent) {
                         var v_file_documento_base64 = oEvent.target.result; // Archivo en Base64
@@ -2566,6 +2633,16 @@ sap.ui.define([
                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idompotros").setEnabled(false);
 
                 }
+            },            
+            evtCheckGO: function (evt) {
+                var key = evt.getSource().getSelected();
+                if (key) {
+                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idgastosoc").setEnabled(true);
+                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idgastosoc").setValue("");
+                } else {
+                   sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idgastosoc").setEnabled(false);
+
+                }
             },
             esFechaValida: function (fecha) {
                 const date = new Date(fecha);
@@ -2586,12 +2663,17 @@ sap.ui.define([
 
                 //valida información de gasto registrado en liquidación----------
                 var v_fecha_liquidacion = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_fecha_liquidacion").getValue();
-                var v_id_concepto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").getSelectedKey();
+                var v_id_concepto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").getSelectedKey().split("-")[0].trim();
+                var v_limite_concepto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").getSelectedKey().split("-")[1].trim();
+                var v_tip_concepto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").getSelectedKey().split("-")[2].trim();                
                 var v_desc_gasto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_descripcion_gasto").getValue();
                 var v_fecha_gasto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_fecha_gasto").getValue();
 
                 var v_nif_prov = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_ruc_nif_proveedor").getValue();
                 var v_nif_provEditabled = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_ruc_nif_proveedor").getEditable();
+
+                var v_placa = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_placa").getSelectedKey();
+
 
                 var v_razon_social = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_razon_social").getValue();
                 var v_razon_socialEditabled = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_razon_social").getEditable();
@@ -2604,12 +2686,25 @@ sap.ui.define([
                 var v_imp_otros = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idompotros").getValue();//GM-17122025
                 var v_id_otros = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idompotroscheck").getSelected();//GM-17122025
                 v_id_otros = v_id_otros ? 'X' : '';
+                var v_id_gastosoc = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idgastosoccheck").getSelected();//GM-17122025
+                v_id_gastosoc = v_id_gastosoc ? 'X' : '';
+                var v_gastos_oc = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idgastosoc").getValue();//GM-17122025
 
                 var v_iva = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").getSelectedKey();
                 var v_ivaEditabled = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").getEditable();
 
+
                 var v_ceco = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_ceco").getSelectedKey();
                 var v_cecoEditabled = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_ceco").getEditable();
+
+
+                var v_lista_user = oModel.getProperty("/listauser");
+                var v_ceco_usuario = v_lista_user[0].OBJ_CO;                 
+                if (v_ceco_usuario.trim()!='') {
+                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_ceco").setSelectedKey(v_ceco_usuario.trim());
+                }else{
+                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', 'cmb_ceco').setSelectedKey('');
+                }    
 
                 var v_input_documento = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "file_input_documento").getValue();
 
@@ -2621,15 +2716,17 @@ sap.ui.define([
                 var regexConceptoGasto = /^6/;
 
                 this.g_validar_importe = 0; //MM-20250804-AJ
+                if(v_id_gastosoc != "X"){
                 //if (v_tip_comprobante === "01") { //MM-20250804-AJ
-                    if (parseFloat(v_importe_gasto) >= 700) {
+                    if (parseFloat(v_importe_gasto) >= parseInt(v_limite_concepto)) {
                         this.g_validar_importe = 1;
-                        sap.m.MessageBox.information("Por favor, El importe de gasto no debe superar a 700");
+                        sap.m.MessageBox.information("Por favor, El importe de gasto no debe superar a" + v_limite_concepto);
                         btn_agregar_item_detalle.setEnabled(true);
                         return;
                     }
                 //}
-                if (!v_input_documento) { //MM-20250804-AJ
+                }
+                if (!v_input_documento&&!(v_tip_comprobante === "RE")) { //MM-20250804-AJ
                  
                         this.g_validar_importe = 1;
                         sap.m.MessageBox.information("Por favor, Escoger un documento");
@@ -2653,7 +2750,7 @@ sap.ui.define([
                     }
                 } */
 
-                if (v_tip_comprobante === "02" && parseFloat(v_importe_gasto) >= 1500) { //MM-20250804-AJ
+/*                 if (v_tip_comprobante === "02" && parseFloat(v_importe_gasto) >= 1500) { //MM-20250804-AJ
                     this.g_validar_importe = 1;
                     sap.m.MessageBox.information("Por favor, validar que el saldo del importe para recibos por honorarios no exceda los S/. 1500.");
                     return;
@@ -2662,7 +2759,7 @@ sap.ui.define([
                     this.g_validar_importe = 1;
                     sap.m.MessageBox.information("Por favor, Para el concepto de gasto indicado el importe no debe superar a 400.");
                     return;
-                }
+                } */
 
                 /*if(solicitud_selected_cab.TIP_SOL === "ERE" && solicitud_orden.length > 0) { 
                     if (parseInt(solicitud_orden[0].IMP_ORD) !== parseInt(v_importe_gasto)) { 
@@ -2681,7 +2778,7 @@ sap.ui.define([
                 //if (!regexRD.test(v_id_concepto) && regexConceptoGasto.test(v_id_concepto)) { 
                 //if (!(v_id_concepto === "6999") && regexConceptoGasto.test(v_id_concepto)) { 
                 // AQUI ERROR
-                if (!(v_tip_comprobante === "00")) {
+                if (!(v_tip_comprobante === "00")&&!(v_tip_comprobante === "DE")&&!(v_tip_comprobante === "RE")) {
                     var array_comprobante = v_nro_comprobante.split('-');
                     if (array_comprobante.length === 2) {
                         var v_nro_comprobante_serie = `${array_comprobante[0].toString().trim().padStart(4, '0')}`.toUpperCase()
@@ -2718,7 +2815,7 @@ sap.ui.define([
                 }
                 // se cambio el id_concepto por el tipo de comprobante 00
 
-                if (v_tip_comprobante !== "00" && v_tip_comprobante !== "98" && v_tip_comprobante !== "99") {//gm 17122025
+                if (v_tip_comprobante !== "00" && v_tip_comprobante !== "98" && v_tip_comprobante !== "99" && v_tip_comprobante !== "RE" && v_tip_comprobante !== "DE") {//gm 17122025
 
                     if ((v_nif_prov == undefined || v_nif_prov == "" || regexNIF.test(v_nif_prov) == false) && v_nif_provEditabled == true) {
                         sap.m.MessageBox.information("Por favor, valide la identificación del proveedor");
@@ -2862,6 +2959,7 @@ sap.ui.define([
                     ID_CONCEPTO: v_id_concepto,
                     NIF_PROV: v_nif_prov,
                     RAZ_PROV: v_razon_social,
+                    CAMPO_L1: v_placa,
                     TIP_COMP: v_tip_comprobante,
                     NRO_COMP: v_nro_comprobante.trim(),
                     MON_GTO: v_moneda_gasto,
@@ -2874,8 +2972,10 @@ sap.ui.define([
                     RUTA_ADJ: "",
                     visible_ADJ: v_visible_adj,
                     B64: v_file_documento_base64, // Archivo base64
-                    IMP_OTROS:v_imp_otros,
-                    ID_OTROS:v_id_otros
+                    IMP_OTROS:v_imp_otros,                    
+                    ID_OTROS:v_id_otros,
+                    CAMPO_L2:v_gastos_oc,                   
+                    ID_GTO_OC:v_id_gastosoc
                 };
 
                 var T_LIQ_DET = oModel.getProperty("/detalleLiquidacion");
@@ -2916,28 +3016,140 @@ sap.ui.define([
                 sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_monto_gasto").setValue("");
                 sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_moneda_gasto").setSelectedKey("");
                 sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setSelectedKey("");
-                sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_ceco").setSelectedKey("");
+                //sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_ceco").setSelectedKey("");
+                sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_placa").setSelectedKey("");
                 sap.ui.core.Fragment.byId('formNuevoLiquidacion', "file_input_documento").setValue("");
-                sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idompotros").setValue("");
+                sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idompotros").setValue("");              
+                sap.ui.core.Fragment.byId('formNuevoLiquidacion', "idgastosoc").setValue("");
                 
                 oModel.setProperty("/fileBase64_selected", "");
                 oModel.setProperty("/fileName_selected", "");
             },
+            f_change_tipo_comprobante: function (oEvent) { //GG-20251712
+                console.log(oEvent)
+                var v_id_comprobante = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_tipo_comprobante").getSelectedKey().split("-")[0].trim();
+                var omodel = this.getView().getModel("myParam");
+                switch (v_id_comprobante) {
+                    case "00":
+                        var t_concepto = omodel.getProperty("/T_CONCEPTO_AUX");
+                        var concepto_seleccionado = t_concepto.filter(item => item.ID_CONCEPTO[0]=="6");
+                        // Agregar manualmente el item fijo al inicio
+                        concepto_seleccionado.unshift({
+                            ID_CONCEPTO: "",
+                            DES_CONCEPTO: " - Seleccionar"
+                        });                          
+                        omodel.setProperty("/T_CONCEPTO", concepto_seleccionado);      
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_nro_comprobante").setPlaceholder("CCCC-NNNNNNNN");                     
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setEditable(false);     
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setSelectedKey("GR");
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_placa").setVisible(false);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ruc_nif").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_razon_social").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_imp_otros_cargos").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_gasto_con_oc").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ind_igv").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ceco").setVisible(true);  
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_doc").setVisible(true);                         
+                        break;
+       
+                    case "91":
+                        var t_concepto = omodel.getProperty("/T_CONCEPTO_AUX");
+                        var concepto_seleccionado = t_concepto.filter(item => item.ID_CONCEPTO[0]=="6");
+                        // Agregar manualmente el item fijo al inicio
+                        concepto_seleccionado.unshift({
+                            ID_CONCEPTO: "",
+                            DES_CONCEPTO: " - Seleccionar"
+                        });                          
+                        omodel.setProperty("/T_CONCEPTO", concepto_seleccionado);        
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_nro_comprobante").setPlaceholder("CCCC-NNNNNNNN");                 
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setEditable(false);   
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setSelectedKey("C0"); 
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_placa").setVisible(false);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ruc_nif").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_razon_social").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_imp_otros_cargos").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_gasto_con_oc").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ind_igv").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ceco").setVisible(true);     
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_doc").setVisible(true);                                                   
+                        break;
+
+                    case "DE":                        
+                        var t_concepto = omodel.getProperty("/T_CONCEPTO_AUX");
+                        var concepto_seleccionado = t_concepto.filter(item => item.ID_CONCEPTO[0]=="D");
+                        // Agregar manualmente el item fijo al inicio
+                        concepto_seleccionado.unshift({
+                            ID_CONCEPTO: "",
+                            DES_CONCEPTO: " - Seleccionar"
+                        });                          
+                        omodel.setProperty("/T_CONCEPTO", concepto_seleccionado);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_nro_comprobante").setPlaceholder("CCCCCCCCCCCCC"); 
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_placa").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ruc_nif").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_razon_social").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_imp_otros_cargos").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_gasto_con_oc").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ind_igv").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ceco").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_doc").setVisible(true);     
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setSelectedKey("");        
+
+                        break;
+
+                    case "RE":
+                        var t_concepto = omodel.getProperty("/T_CONCEPTO_AUX");
+                        var concepto_seleccionado = t_concepto.filter(item => item.ID_CONCEPTO[0]=="R");
+                        // Agregar manualmente el item fijo al inicio
+                        concepto_seleccionado.unshift({
+                            ID_CONCEPTO: "",
+                            DES_CONCEPTO: " - Seleccionar"
+                        });                          
+                        omodel.setProperty("/T_CONCEPTO", concepto_seleccionado);     
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_nro_comprobante").setPlaceholder("CCCCCCCCCCCCC");  
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_placa").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ruc_nif").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_razon_social").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_imp_otros_cargos").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_gasto_con_oc").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ind_igv").setVisible(false);
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ceco").setVisible(false);  
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_doc").setVisible(false);    
+                         sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setSelectedKey("");                      
+                        break;                        
+                    default:
+                        var t_concepto = omodel.getProperty("/T_CONCEPTO_AUX");
+                        var concepto_seleccionado = t_concepto.filter(item => item.ID_CONCEPTO[0]=="6");
+                        // Agregar manualmente el item fijo al inicio
+                        concepto_seleccionado.unshift({
+                            ID_CONCEPTO: "",
+                            DES_CONCEPTO: " - Seleccionar"
+                        });                        
+                        omodel.setProperty("/T_CONCEPTO", concepto_seleccionado);    
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_nro_comprobante").setPlaceholder("CCCC-NNNNNNNN");                        
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setEditable(true);   
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setSelectedKey("");
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_placa").setVisible(false);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ruc_nif").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_razon_social").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_imp_otros_cargos").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_gasto_con_oc").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ind_igv").setVisible(true);
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_ceco").setVisible(true);    
+                        sap.ui.core.Fragment.byId('formNuevoLiquidacion', "bar_doc").setVisible(true);                        
+          
+                }
+           
+
+            },            
             f_change_concepto_gasto: function (oEvent) { //GG-20251712
                 console.log(oEvent)
-                var v_id_concepto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").getSelectedKey();
-                if(v_id_concepto[0]=="D"){
-                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_ruc_nif_proveedor").setEditable(false);
-                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_razon_social").setEditable(false);
-                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setEditable(false);
-                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_ceco").setEditable(false);       
-                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_tipo_comprobante").setSelectedKey("97");      
+                var v_id_concepto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").getSelectedKey().split("-")[0].trim();
+                var v_tip_concepto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").getSelectedKey().split("-")[2].trim();
+
+                if(v_tip_concepto == "X"){
+                     sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_placa").setEditable(true);
                 }else{
-                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_ruc_nif_proveedor").setEditable(true);
-                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_razon_social").setEditable(true);
-                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setEditable(true);
-                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_ceco").setEditable(true);     
-                                    
+                     sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_placa").setEditable(false);
                 }
 
            
@@ -2965,12 +3177,14 @@ sap.ui.define([
             },
             f_get_razon_social: async function (p_ruc) {
                 var dataRes = null;
-                var oModel = this.getView().getModel("myParam");
+                var oModel = this.getView().getModel("myParam");               
+                var v_sociedad = oModel.getProperty("/empresa_seleccionada");     
+                var v_usuario = oModel.getProperty("/usuarioSelect");           
                 var v_url = "";
                 var v_raz_soc = "";
 
                 try {
-                    v_url = v_url_ini + `/getRazSoc.php?RUC=${p_ruc}`;
+                    v_url = v_url_ini + `/getRazSoc?RUC=${p_ruc}&SOC=${v_sociedad}&USR=${v_usuario}`;
                     if (ind_conecta_json_sap == "1") {
                         dataRes = await this.f_ajax('GET', v_url, '', oModel.getProperty("/token"));
                         dataRes = JSON.parse(dataRes)
@@ -3082,19 +3296,24 @@ sap.ui.define([
             },
             onScanIACode: async function (imageBase64) {
                 let dataRes = null;
+                var oModel = this.getView().getModel("myParam");
+                var v_sociedad = oModel.getProperty("/empresa_seleccionada");     
+                var v_usuario = oModel.getProperty("/usuarioSelect");                    
                 //let resultado = null;
                 try {
                     //const url = "http://ec2-3-94-103-186.compute-1.amazonaws.com:9000/getData"
-                    //const url = "https://ec2-3-94-103-186.compute-1.amazonaws.com/getData"
-                    const url = "https://107.22.4.177/getData"
+                    //const url = "https://ec2-3-94-103-186.compute-1.amazonaws.com/getData""https://107.22.4.177/getData"
+                    //v_url = v_url_ini + `/getRazSoc?RUC=${p_ruc}`;
+                    const url = v_url_ini + `/getData?SOC=${v_sociedad}&USR=${v_usuario}`;
                     if (ind_conecta_json_sap === "1") {
 
                         const data = {
-                            "method": "IA",
-                            "img": `${imageBase64}`
+                            "METHOD": "IA",
+                            "IMG": `${imageBase64}`
                             ///"img": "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a+Ch8dcWLE5g4BpmM3Ml6XLh2uYCXm4Dp7MgSs7Qeu8oxmySLheubS7g5TZwOgui5Ayt945izCbpcuHa5gJebgOnsyBKztB67yjGbJIuF65tLuDlNnA6C6LkDK33jmLMJuly4drmAl5uA6ezIErO0HrvKMZski4Xrm0u4OU2cDoLouQMrfeOYswm6XLh2uYCXm4Dp7MgSs7Qeu8oxmySLheubS7g5TZwOgui5Ayt945izCbpcuHa5gJebgOnsyBKztB67yjGbJIuF65tLuDlNnA6C6LkDK33jmLMJuly4drmAl5uA6ezIErO0HrvKMZski4Xrm0u4OU2cDoLouQMrfeOYswm6XLh2uYCXm4Dp7MgSs7Qeu8oxmySLheubS7g5TZwOgui5Ayt945izCbpcuHa5gJebgOnsyBKztB67yjGbJIuF65tLuDlNnA6C6LkDK33jmLMJuly4drmAl5uA6ezIErO0HrvKMZski4Xrm0u4OU2cDoLouQMrfeOYswm6XLh2uYCXm4Dp7MgSs7Qeu8oxmySLheubS7g5TZwOgui5Ayt945izCbpcuHa5gJeboML5rzK7G/8DUy+uF+Chmtcf8mTp+76bij/w3O9ty+sbBbK12UVbzfXJ8weUu8zvvrtSv1t3yOfTSchX8kxj8cVpUtD6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMps6+09P4U3QdksWu8HvMrsF9bLGWZx/V3WWQ1KZlyv8j1SruF6ln/DdcEfNGn4EsqsApeG2W+BJyBBL//yOH/NdSUJX0q/4eUilFkFLg2t9w69rfcqDRIvF6HMKnBpaL136G29V2mQeLkIZVaBS0PrvUNv671Kg8TLRSizClwaWu8delvvVRokXi5CmVXg0tB679Dbeq/SIPFyEcqsApeG1nuH3tZ7lQaJl4tQZhW4NLTeO/S23qs0SLxchDKrwKWh9d6ht/VepUHi5SKUWQUuDa33Dr2t9yoNEi8XocwqcGlovXfobb1XaZB4uQhlVoFLQ+u9Q2/rvUqDxMtFKLMKXBpa7x16W+9VGiReLkKZVeDS0Hrv0Nt6r9Ig8XIRyqwCl4bWe4fe1nuVBomXi1BmFbg0tN479LbeqzRIvFyEMqvApaH13qG39V6lQeLlIpRZBS4NrfcOva33Kg0SLxehzCpwaWi9d+htvVdpkHi5CGVWgUtD671Db+u9SoPEy0UoswpcGlrvHXpb71UaJF4uQplVkKBBwW/he5nX/3rNq3yHk+tVNPDZaw3XXxNVvnPq+patopc364vzchGuaiVoUJDwN5zrTZh1ZZawY+5C4uUilFkFCRpmV895ud6EWVdmCTvmLiReLkKZVZCgYXb1nJfrTZh1ZZawY+5C4uUilFkFCRpmV895ud6EWVdmCTvmLiReLkKZVZCgYXb1nJfrTZh1ZZawY+5C4uUilFkFCRpmV895ud6EWVdmCTvmLiReLkKZVZCgYXb1nJfrTZh1ZZawY+5C4uUilFkFCRpmV895ud6EWVdmCTvmLiReLkKZVZCgYXb1nJfrTZh1ZZawY+5C4uUilFkFCRpmV895ud6EWVdmCTvmLiReLkKZVZCgYXb1nJfrTZh1ZZawY+5C4uUilFkFCRpmV895ud6EWVdmCTvmLiReLkKZVZCgYXb1nJfrTZh1ZZawY+5C4uUilFkFCRpmV895ud6EWVdmCTvmLiReLkKZVZCgYXb1nJfrTZh1ZZawY+5C4uUilFkFCRpmV895ud6EWVdmCTvmLiReLkKZVZCgYXb1nJfrTZh1ZZawY+5C4uUilFkFCRpmV895ud6EWVdmCTvmLiReLkKZVZCgYXb1nJfrTZh1ZZawY+5C4uUilFkFCRpmV895ud6EWVdmCTvmLiReLkKZVZCgYXb1nJfrTZh1ZZawY+5C4uUiTI4XaLj+tqby7VL+ndOEjxC7vl3q0uv6g6akM7tj2xdYXdVyIUGDoiyh3q7f01m9Lg2z30TnGhS03mZlrfcqvS4NrfePgk3KgjUoylrvVXpdGlrvHwWblAVrUJS13qv0ujS03j8KNikL1qAoa71X6XVpaL1/FGxSFqxBUdZ6r9Lr0tB6/yjYpCxYg6Ks9V6l16Wh9f5RsElZsAZFWeu9Sq9LQ+v9o2CTsmANirLWe5Vel4bW+0fBJmXBGhRlrfcqvS4NrfePgk3KgjUoylrvVXpdGlrvHwWblAVrUJS13qv0ujS03j8KNikL1qAoa71X6XVpaL1/FGxSFqxBUdZ6r9Lr0tB6/yjYpCxYg6Ks9V6l16Wh9f5RsElZsAZFWeu9Sq9LQ+v9o2CTsmANirLWe5Vel4bW+0fBJmXBGhRlrfcqvS4NrfePgk3KgjUoylrvVXpdGlrvHwWblAVrUJS13qv0ujS03j8KNikL1qAoa71X6XVpaL3N6+QwpaNFeYmvy9k/wnc4le+c/hK+uKno/RZcKN8YVfS6NHBcZ8a3GfEh5ATgHBaAr0hhmH0tIR2XBo7gr8AnxMMxeiVSOq33jtcUDRyttxmjVyKl03rveE3RwNF6mzF6JVI6rfeO1xQNHK23GaNXIqXTeu94TdHA0XqbMXolUjqt947XFA0crbcZo1cipdN673hN0cDRepsxeiVSOq33jtcUDRyttxmjVyKl03rveE3RwNF6mzF6JVI6rfeO1xQNHK23GaNXIqXTeu94TdHA0XqbMXolUjqt947XFA0crbcZo1cipdN673hN0cDRepsxeiVSOq33jtcUDRyttxmjVyKl03rveE3RwNF6mzF6JVI6rfeO1xQNHK23GaNXIqXTeu94TdHA0XqbMXolUjqt947XFA0crbcZo1cipdN673hN0cDRepsxeiVSOq33jtcUDRyttxmjVyKl03rveE3RwHFIvYufcP3NTv7Vz/8CXktIx6XhC/8r35Arnda7KI5F610Ux6L1Lopj0XoXxbFovYviWLTeRXEsWu+iOBatd1Eci9a7KI5F610Ux6L1Lopj0XoXxbFovYviWLTeRXEsWu+iOBatd1Eci9a7KI5F610Ux6L1Lopj0XoXxbFovYviWLTeRXEsWu+iOBatd1Eci9a7KI5F610Ux6L1Lopj0XoXxbFovYviWLTeRXEsWu+iOBatd1Eci9a7KI5F610Ux6L1Lopj0XoXxbFovYviWLTeRXEsWu+iOBatd1Eci9a7KI5F610Ux6L1Lopj8X+s5zNDkSn9JwAAACV0RVh0ZGF0ZTpjcmVhdGUAMjAyNC0wOS0xOFQxNjoxMTowOCswMDowMFqC+BEAAAAldEVYdGRhdGU6bW9kaWZ5ADIwMjQtMDktMThUMTY6MTE6MDgrMDA6MDAr30CtAAAAAElFTkSuQmCC"
                         }
-                        dataRes = await this.f_ajax_aws('POST', url, data, '');
+                        //dataRes = await this.f_ajax_aws('POST', url, data, '');
+                        dataRes = await this.f_ajax('POST', url, data, oModel.getProperty("/token"));
                         if (dataRes != undefined) {
                             dataRes = dataRes;
                         } else {
@@ -3135,7 +3354,179 @@ sap.ui.define([
                 }
 
             },
+            // Convierte base64 (sin prefijo data:) a File
+            base64ToFile: function(base64, filename, mimeType) {
+            const byteString = atob(base64);
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) {
+                ia[i] = byteString.charCodeAt(i);
+            }
+            return new File([ab], filename, { type: mimeType || 'application/octet-stream' });
+            },
+
+            // Asigna el File al FileUploader y dispara change
+            setFileUploaderFromBase64: function(oController, sFileUploaderId, base64, fileName, mimeType) {
+            const oFile = this.base64ToFile(base64, fileName, mimeType);
+
+            // Crear DataTransfer y añadir el File
+            const dt = new DataTransfer();
+            dt.items.add(oFile);
+
+            // Obtener el control FileUploader
+            const oFU = sap.ui.core.Fragment.byId('formNuevoLiquidacion', sFileUploaderId);
+            if (!oFU) {
+                console.warn("No se encontró FileUploader:", sFileUploaderId);
+                return;
+            }
+
+            // Intentar obtener el input DOM del FileUploader
+            let oInput = oFU.getFocusDomRef && oFU.getFocusDomRef();
+            if (!oInput) {
+                const dom = oFU.getDomRef && oFU.getDomRef();
+                if (dom) oInput = dom.querySelector('input[type="file"]');
+            }
+
+            if (oInput && 'files' in oInput) {
+                try {
+                oInput.files = dt.files; // asignación en navegadores modernos
+                } catch (err) {
+                // algunos navegadores/entornos pueden bloquear la asignación directa
+                console.warn("No se pudo asignar input.files directamente:", err);
+                }
+            }
+
+            // Disparar evento DOM change para que listeners nativos reaccionen
+            if (oInput) {
+                const evt = new Event('change', { bubbles: true });
+                oInput.dispatchEvent(evt);
+            }
+
+            // Disparar evento SAPUI5 change para que handlers reciban oEvent con files
+            if (oFU.fireChange) {
+                oFU.fireChange({ files: dt.files });
+            }
+            },
+
             f_capturar_pic_imagen: function () {
+                var that = this;
+                var oVBox = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "vBox1");
+                var oItems = oVBox.getItems();
+                var oModel = this.getView().getModel("myParam");                
+                var imageId = 'archie-' + oItems.length;
+                // Crear el uploader de archivos
+                var fileUploader = new sap.ui.unified.FileUploader({
+                    name: "imagen",
+                    buttonText: "Subir imagen",
+                    uploadOnChange: false,
+                    fileType: ["jpg", "png"],
+                    change: function (oEvent) {
+                        that.cameraDialog.setBusy(true);
+                        var file = oEvent.getParameter("files")[0];
+                        var reader = new FileReader();
+                        reader.onload = async function (e) {
+                            //var base64 = e.target.result;
+                            var filename = file.name; 
+                            var filetype = file.type; 
+                            var base64 = e.target.result.split(",")[1];
+                            // Aquí puedes guardar o mostrar la imagen
+                            console.log("Imagen subida:", filename);
+                            oModel.setProperty("/fileBase64_selected", base64);
+                            oModel.setProperty("/fileName_selected", filename);
+                            that.setFileUploaderFromBase64(that, "file_input_documento", base64, filename, filetype);
+                            
+                            // Puedes asignarla a una propiedad si lo necesitas
+                            that.imageValue = base64;                       
+                            var data = await that.onScanIACode(base64);
+                            //if (data) {
+                                //let canva = document.getElementById("archie-0"); 
+                                //canva.remove(); 
+                                //let canva = document.getElementById(`${imageId}`);
+                                //canva.remove();
+                                //var res = data.DATA.split("|")
+                                console.log("DATA", res)
+                                var res = JSON.parse(data);           
+                                if (res.FECHA[0].trim()) {
+                                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_fecha_gasto").setValue(res.FECHA.trim());
+                                }
+                                if (res.RUC[0].trim()) {
+                                    var v_ruc_nif = res.RUC[0].trim();
+                                    var v_razon_social = await that.f_get_razon_social(v_ruc_nif);
+                                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_razon_social").setValue(v_razon_social);                                                                
+                                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_ruc_nif_proveedor").setValue(res.RUC[0].trim());
+                                }
+                                if (res.TIPO.trim()) {
+                                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_tipo_comprobante").setSelectedKey(res.TIPO.trim());
+                                }
+                                if (res.SERIE.trim() && res.NUMERO.trim()) {
+                                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_nro_comprobante").setValue(res.SERIE.trim() + "-" + res.NUMERO.trim());
+                                }
+                                if (res.IMPORTE_TOTAL.trim()) {
+                                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_monto_gasto").setValue(res.IMPORTE_TOTAL.trim());
+                                }
+                                if (res.INDICADOR_IGV) {
+                                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setSelectedKey(res.INDICADOR_IGV.trim());
+                                }                                
+                                //sap.ui.core.Fragment.byId('formNuevoLiquidacion',"txt_descripcion_gasto");  
+                                //sap.ui.core.Fragment.byId('formNuevoLiquidacion',"cmb_moneda_gasto");
+                                //sap.ui.core.Fragment.byId('formNuevoLiquidacion',"inputArea"); 
+                                that.cameraDialog.setBusy(false);
+                                that.cameraDialog.close();
+                                that.cameraDialog.destroy();                                
+                            //} else {
+                                //let canva = document.getElementById("archie-0"); 
+                                //canva.remove(); 
+                            //    let canva = document.getElementById(`${imageId}`);
+                            //    canva.remove();
+                            //}
+
+
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+
+                // Crear el diálogo de cámara + uploader
+                this.cameraDialog = new sap.m.Dialog({
+                    title: "Capturar o subir imagen",
+                    content: [
+                        new sap.ui.core.HTML({ content: "<video id='player' autoplay style='width:100%;'></video>" }),
+                        fileUploader
+                    ],
+                    beginButton: new sap.m.Button({
+                        text: "Capturar",
+                        press: function () {
+                            that.imageValue = document.getElementById("player");
+                            that.cameraDialog.close();
+                            that.cameraDialog.destroy();
+                        }
+                    }),
+                    endButton: new sap.m.Button({
+                        text: "Cancelar",
+                        press: function () {
+                            that.cameraDialog.close();
+                            that.cameraDialog.destroy();
+                        }
+                    })
+                });
+
+                this.getView().addDependent(this.cameraDialog);
+                this.cameraDialog.open();
+                this.cameraDialog.attachBeforeClose(this.setImage, this);
+
+                // Activar cámara
+                var handleSuccess = function (stream) {
+                    var player = document.getElementById("player");
+                    if (player) {
+                        player.srcObject = stream;
+                    }
+                };
+                if (navigator.mediaDevices) {
+                    navigator.mediaDevices.getUserMedia({ video: true }).then(handleSuccess);
+                }
+            },
+
+            f_capturar_pic_imagenv1: function () {
                 var that = this;
                 //if(this.cameraDialog==undefined){
                 this.cameraDialog = new Dialog({
@@ -3179,28 +3570,34 @@ sap.ui.define([
                 } else {
                     var oCanvas = new sap.ui.core.HTML({ content: "<canvas id='" + imageId + "' width='320px' height='320px' style='2px solid red'></canvas>" });
                     var snapShotCanvas;
-                    oVBox.addItem(oCanvas);
+                    //oVBox.addItem(oCanvas);
                     oCanvas.addEventDelegate({
                         onAfterRendering: async function () {
                             snapShotCanvas = document.getElementById(imageId);
-                            var oContext = snapShotCanvas.getContext('2d');
-                            oContext.drawImage(imageValue, 0, 0, snapShotCanvas.width, snapShotCanvas.height);
+                            //var oContext = snapShotCanvas.getContext('2d');
+                            //oContext.drawImage(imageValue, 0, 0, snapShotCanvas.width, snapShotCanvas.height);
                             var imageData = snapShotCanvas.toDataURL('image/jpeg');
                             var imageBase64 = imageData.substring(imageData.indexOf(",") + 1);
+                            oModel.setProperty("/fileBase64_selected", imageBase64);
+                            oModel.setProperty("/fileName_selected", aFiles[0].name);                            
                             console.log("imageBase64", imageBase64);
                             var data = await that.onScanIACode(imageBase64);
                             if (data) {
                                 //let canva = document.getElementById("archie-0"); 
                                 //canva.remove(); 
-                                let canva = document.getElementById(`${imageId}`);
-                                canva.remove();
-                                var res = data.DATA.split("|")
+                                ///777//let canva = document.getElementById(`${imageId}`);
+                                //canva.remove();
+                                ///var res = data.DATA.split("|"
+                                 var res = JSON.parse(data); 
                                 console.log("DATA", res)
 
                                 if (res.FECHA[0].trim()) {
                                     sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_fecha_gasto").setValue(res.FECHA[0].trim());
                                 }
                                 if (res.RUC[0].trim()) {
+                                    var v_ruc_nif = res.RUC[0].trim();
+                                    var v_razon_social = await that.f_get_razon_social(v_ruc_nif);
+                                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_razon_social").setValue(v_razon_social);                                                                
                                     sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_ruc_nif_proveedor").setValue(res.RUC[0].trim());
                                 }
                                 if (res.TIPO.trim()) {
@@ -3209,9 +3606,12 @@ sap.ui.define([
                                 if (res.SERIE.trim() && res.NUMERO.trim()) {
                                     sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_nro_comprobante").setValue(res.SERIE.trim() + "-" + res.NUMERO.trim());
                                 }
-                                if (res.IMPORTE.trim()) {
-                                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_monto_gasto").setValue(res.IMPORTE.trim());
+                                if (res.IMPORTE_TOTAL.trim()) {
+                                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "txt_monto_gasto").setValue(res.IMPORTE_TOTAL.trim());
                                 }
+                                if (res.INDICADOR_IGV.trim()) {
+                                    sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_iva").setSelectedKey(res.INDICADOR_IGV.trim());
+                                }                                     
                                 //sap.ui.core.Fragment.byId('formNuevoLiquidacion',"txt_descripcion_gasto");  
                                 //sap.ui.core.Fragment.byId('formNuevoLiquidacion',"cmb_moneda_gasto");
                                 //sap.ui.core.Fragment.byId('formNuevoLiquidacion',"inputArea"); 
@@ -3251,10 +3651,12 @@ sap.ui.define([
 
             f_onKeyUp_sunat: async function (dataDetalleLiquidacion) {
                 var oModel = this.getView().getModel("myParam");
-                var concepto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").getSelectedKey();
+                var v_sociedad = oModel.getProperty("/empresa_seleccionada");     
+                var v_usuario = oModel.getProperty("/usuarioSelect");                   
+                //var concepto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").getSelectedKey();
                 var that = this;
-                const url = v_url_ini + "/getValSUNAT.php";
-                const v_url = v_url_ini + `/getValComp.php`;
+                const url = v_url_ini + `/getValSUNAT?SOC=${v_sociedad}&USR=${v_usuario}`;
+                const v_url = v_url_ini + `/getValComp?SOC=${v_sociedad}&USR=${v_usuario}`;
                 var dataValid = null;
                 var dataRes = null;
                 var detalleLiquidacion = oModel.getProperty("/detalleLiquidacion");
@@ -3272,10 +3674,10 @@ sap.ui.define([
                 var regexComprobante = /^[A-Za-z0-9]{4}-[A-Za-z0-9]{8}$/;
                 var regexRD = /^[rD]/;
 
-                var v_id_concepto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").getSelectedKey();
+                //var v_id_concepto = sap.ui.core.Fragment.byId('formNuevoLiquidacion', "cmb_concepto_gasto").getSelectedKey();
                 // SE CAMBIA v_id_concepto por el tipo_comprobante
                 //if (!(v_id_concepto === "6999") && regexConceptoGasto.test(v_id_concepto)) {  
-                if (!(TIPO === "00")) {
+                if (!(TIPO === "00")&&!(TIPO === "DE")&&!(TIPO === "RE")) {
 
                     var array_comprobante = COMPROBANTE.split('-')
                     if (array_comprobante.length === 2) {
@@ -3376,19 +3778,20 @@ sap.ui.define([
                                 let o_observaciones = dataRes.data?.observaciones;
                                 let o_validar_observacion = 0;
 
-                                if (o_observaciones !== undefined) {
+                                 if (o_observaciones !== undefined) {
                                     o_observaciones.forEach(reg => {
                                         if (reg === "- El comprobante de pago consultado ha sido emitido a otro contribuyente.") {
                                             o_validar_observacion++;
                                         }
                                     });
-                                }
+                                } 
 
-                                if (o_validar_observacion !== 0) {
-                                    MessageToast.show("Razón social errada");
-                                    btn_agregar_item_detalle.setEnabled(true);
-                                    return;
-                                }
+                                if (o_validar_observacion !== 0 && o_observaciones.length >= 1) {
+                                    MessageToast.show(o_observaciones[0])
+                                    //MessageToast.show("Razón social errada");
+                                    //btn_agregar_item_detalle.setEnabled(true);
+                                    //return;
+                                } 
 
                                 MessageToast.show("Comprobante encontrado");
                                 //console.log("AQUI")

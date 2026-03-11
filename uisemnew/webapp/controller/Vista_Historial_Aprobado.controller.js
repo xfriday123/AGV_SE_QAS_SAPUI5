@@ -31,8 +31,8 @@ sap.ui.define([
             $.ajax({
                 type: "GET",
                 async: false,
-                //url: "/cpblcase/getDM.php", 
-                url: "/cpblcase/getUser.php",
+                //url: "/cpblcase/getDM", 
+                url: "/cpblcase/getUser",
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'ContentType': 'application/json',
@@ -199,8 +199,9 @@ sap.ui.define([
             
             try { 
                 var v_sociedad = oModel.getProperty("/empresa_seleccionada");  
-   
-                v_url = v_url_ini+"/"+`getDetSol.php?USER=adlira&SOC=${v_sociedad}&SOL=${ID_SOL}`; 
+                var v_usuario = oModel.getProperty("/usuarioSelect");
+
+                v_url = v_url_ini+"/"+`getDetSol?USR=${v_usuario}&SOC=${v_sociedad}&SOL=${ID_SOL}`; 
  
                 if(ind_conecta_json_sap == "1") {
                     dataRes = await this.f_ajax('GET', v_url, '', oModel.getProperty("/token"));
@@ -262,9 +263,10 @@ sap.ui.define([
             var dataRes = null;
             var urlAjax;
             var oModel = this.getView().getModel("myParam"); 
-            
+            var v_sociedad = oModel.getProperty("/empresa_seleccionada");  
+            var v_usuario = oModel.getProperty("/usuarioSelect");            
             try {
-                urlAjax = v_url_ini + `/getHistLib.php`;
+                urlAjax = v_url_ini + `/getHistLib?USR=${v_usuario}&SOC=${v_sociedad}`;
                 
                 if(ind_conecta_json_sap == "1") {
                     BusyIndicator.show(0);
@@ -310,6 +312,8 @@ sap.ui.define([
             var urlAjax, status, response;
             var oModel = this.getView().getModel("myParam"); 
 
+            var v_sociedad = oModel.getProperty("/empresa_seleccionada");  
+            var v_usuario = oModel.getProperty("/usuarioSelect");    
             var cmb_tipo = this.byId("cmb_tipo").getSelectedKey();
             var v_fecha_inicio = this.byId("txt_fecha_desde").getValue();
             var v_fecha_fin = this.byId("txt_fecha_hasta").getValue();
@@ -325,7 +329,7 @@ sap.ui.define([
             }
             
             try {
-                urlAjax = v_url_ini + "/getHistLib.php" + "?FecD=" + v_fecha_inicio + "&FecH=" + v_fecha_fin + "&TIP=" + cmb_tipo
+                urlAjax = v_url_ini + "/getHistLib" + "?FecD=" + v_fecha_inicio + "&FecH=" + v_fecha_fin + "&TIP=" + cmb_tipo + "&USR=" + v_usuario + "&SOC=" + v_sociedad
                 console.log('urlAjax'); 
                 if(ind_conecta_json_sap === "1") {
                     BusyIndicator.show(0);

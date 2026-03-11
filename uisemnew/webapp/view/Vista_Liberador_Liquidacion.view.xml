@@ -68,7 +68,7 @@
 												<contentRight>  
 														<!-- <Button icon="sap-icon://search" type="Transparent" text="Ver Solicitud" press="f_ver_liquidacion()"/> -->
 														<Button icon="sap-icon://paid-leave" press="f_cambiar_estado('L')" type="Transparent" text="Liberar"/>
-														<Button icon="sap-icon://unpaid-leave" press=".f_eliminar_liquidacion" type="Transparent" text="Rechazar"/>
+														<Button icon="sap-icon://unpaid-leave" press=".onPressCrearMotivo" type="Transparent" text="Rechazar"/>
 														<!-- <Button type="Transparent" text="Reporte Excel"  id="idExcel32" press="onPressExcel" icon="sap-icon://excel-attachment"/> -->
 												</contentRight>
 											</Bar> 
